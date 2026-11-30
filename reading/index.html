@@ -230,7 +230,7 @@
           Pengaturan Sesi &amp; Daftar Siswa
         </h2>
         <p class="text-xs sm:text-sm text-slate-600 mt-1">
-          Pilih mode permainan dan masukkan daftar nama siswa. Setiap siswa yang maju akan mengerjakan <strong>6 kalimat</strong>.
+          Pilih mode permainan dan masukkan daftar nama siswa terlebih dahulu. Setiap siswa akan mengerjakan <strong>6 kalimat</strong>.
         </p>
       </div>
 
@@ -247,7 +247,7 @@
                 1. Membaca Kalimat
               </div>
               <div class="text-[11px] sm:text-xs text-slate-600 leading-snug mt-0.5">
-                Kata muncul satu per satu (audio 2x), lalu kalimat utuh tampil untuk dibaca siswa.
+                Kata muncul satu per satu (suara 2x), lalu kalimat utuh tampil untuk dibaca siswa.
               </div>
             </div>
           </label>
@@ -259,7 +259,7 @@
                 2. Menyusun Kalimat Acak
               </div>
               <div class="text-[11px] sm:text-xs text-slate-600 leading-snug mt-0.5">
-                Siswa mengklik kartu kata acak (beraudio) untuk menyusun kalimat yang tepat.
+                Siswa mengklik kartu kata acak (bersuara) untuk menyusun kalimat yang tepat.
               </div>
             </div>
           </label>
@@ -270,7 +270,7 @@
       <div class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <label for="studentNamesInput" class="text-xs sm:text-sm font-bold text-slate-700">
-            Daftar Nama Siswa (Opsional — kosongkan untuk 1 sesi latihan):
+            Daftar Nama Siswa <span class="text-rose-600">*</span> (Wajib diisi minimal 1 nama):
           </label>
           <div class="flex items-center gap-2">
             <button
@@ -293,18 +293,27 @@
         <textarea
           id="studentNamesInput"
           rows="4"
-          placeholder="Contoh:&#10;Rina&#10;Budi&#10;Siti&#10;Andi&#10;Maya"
-          class="w-full rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none p-3.5 text-sm sm:text-base text-slate-800 bg-sky-50/40"
+          placeholder="Ketik nama siswa (satu nama per baris atau pisahkan dengan koma)&#10;Contoh:&#10;Rina&#10;Budi&#10;Siti&#10;Andi&#10;Maya"
+          class="w-full rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none p-3.5 text-sm sm:text-base text-slate-800 bg-sky-50/40 transition"
         ></textarea>
+
+        <!-- Pesan Peringatan Jika Belum Ada Nama Siswa -->
+        <div
+          id="studentValidationAlert"
+          class="hidden rounded-2xl bg-rose-50 border-2 border-rose-300 px-4 py-2.5 text-xs sm:text-sm font-bold text-rose-700"
+          role="alert"
+        >
+          Permainan belum bisa dimulai! Silakan masukkan minimal satu nama siswa terlebih dahulu.
+        </div>
 
         <!-- Pratinjau Chip Nama Siswa -->
         <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
           <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-2">
             <span>Pratinjau Siswa yang Akan Bergiliran (6 Kalimat / Siswa):</span>
-            <span id="previewStudentCount" class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">Mode Latihan Mandiri</span>
+            <span id="previewStudentCount" class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">0 siswa</span>
           </div>
           <div id="previewStudentChips" class="flex flex-wrap gap-1.5 min-h-[28px] items-center">
-            <span class="text-xs text-slate-400 italic">Kosong = 1 sesi langsung (6 kalimat) tanpa acak nama...</span>
+            <span class="text-xs text-slate-400 italic">Belum ada nama siswa diinputkan...</span>
           </div>
         </div>
       </div>
@@ -333,12 +342,12 @@
         </div>
       </div>
 
-      <!-- Catatan Aset Audio -->
+      <!-- Panduan Suara Singkat -->
       <div class="mt-4 rounded-2xl bg-amber-50/90 border border-amber-200 px-4 py-3 text-xs text-amber-900">
-        <div class="font-bold mb-0.5">Info Aset Audio (.mp3 murni):</div>
+        <div class="font-bold mb-0.5">Panduan Suara Kelas:</div>
         <ul class="list-disc list-inside space-y-0.5 text-[11px] sm:text-xs text-amber-800">
-          <li>Audio per kata: <code class="font-semibold bg-white/80 px-1 rounded">audio/&lt;kata&gt;.mp3</code> (contoh: <code class="font-semibold">audio/saya.mp3</code>, <code class="font-semibold">audio/jam.mp3</code>)</li>
-          <li>Audio tombol <strong>"Dengarkan Kalimat Lagi"</strong>: <code class="font-semibold bg-white/80 px-1 rounded">audio/kalimat-1.mp3</code> s.d. <code class="font-semibold bg-white/80 px-1 rounded">audio/kalimat-11.mp3</code></li>
+          <li>Setiap kata diputar sebanyak <strong>2 kali</strong> secara berurutan pada mode membaca.</li>
+          <li>Tekan tombol <strong>"Dengarkan Kalimat Lagi"</strong> kapan saja untuk memutar ulang kalimat penuh.</li>
         </ul>
       </div>
 
@@ -482,19 +491,19 @@
           </div>
 
           <!-- ============================================================= -->
-          <!-- TAMPILAN B: MODE 1 TAHAP 1 — KATA PER KATA (AUDIO 2X)         -->
+          <!-- TAMPILAN B: MODE 1 TAHAP 1 — KATA PER KATA (SUARA 2X)        -->
           <!-- ============================================================= -->
           <div id="wordStageView" class="hidden w-full flex flex-col items-center justify-center gap-4">
             <div class="flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm font-semibold text-sky-700 bg-sky-50 px-3.5 py-1 rounded-full border border-sky-200">
               <span id="wordPositionBadge">Kata 1 dari 5</span>
               <span>•</span>
-              <span id="repeatCounterBadge">Putaran Audio: 1 / 2</span>
+              <span id="repeatCounterBadge">Putaran Suara: 1 / 2</span>
             </div>
 
             <div
               id="speakerIconBox"
               class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center border-2 border-sky-300 transition-colors"
-              aria-label="Indikator pemutaran audio kata"
+              aria-label="Indikator suara kata"
             >
               <svg class="w-9 h-9 sm:w-11 sm:h-11" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
@@ -509,7 +518,7 @@
             </div>
 
             <p id="audioStatusText" class="text-xs sm:text-sm font-medium text-slate-500 min-h-[20px]">
-              Memutar audio/saya.mp3 (1/2)...
+              Mendengarkan kata "Saya" (1/2)...
             </p>
 
             <button
@@ -539,7 +548,7 @@
               Saya suka membaca buku cerita.
             </div>
 
-            <!-- Tombol Audio Kalimat Manual: "Dengarkan Kalimat Lagi" -->
+            <!-- Tombol Suara Kalimat Manual: "Dengarkan Kalimat Lagi" -->
             <div class="flex flex-col items-center gap-1.5 mt-1">
               <button
                 id="btnListenSentenceAgain"
@@ -583,7 +592,7 @@
             <!-- Area Bank Kata Acak -->
             <div class="w-full">
               <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                Pilihan Kata Acak (Berbunyi saat diklik):
+                Pilihan Kata Acak (Bersuara saat diklik):
               </div>
               <div
                 id="scrambleBankZone"
@@ -879,7 +888,7 @@
   <!-- Kaki Halaman -->
   <footer class="relative z-10 w-full max-w-7xl mx-auto px-4 pb-4 text-center">
     <p class="text-[11px] sm:text-xs text-sky-900/70 bg-white/70 inline-block px-4 py-1 rounded-full">
-      Aset audio format murni <code class="font-semibold">audio/&lt;kata&gt;.mp3</code> &amp; <code class="font-semibold">audio/kalimat-1.mp3</code> s.d. <code class="font-semibold">kalimat-11.mp3</code>.
+      BIPA Kids — Media Belajar Membaca &amp; Menyusun Kalimat Bahasa Indonesia
     </p>
   </footer>
 
@@ -978,7 +987,7 @@
     // Kuota wajib: 6 kalimat per giliran siswa
     const SENTENCES_PER_STUDENT = 6;
 
-    // Konfigurasi durasi & jeda audio
+    // Konfigurasi durasi & jeda suara
     const SHUFFLE_DURATION_MS = 1900;
     const AUTO_START_TURN_DELAY_MS = 1600;
     const BETWEEN_REPEAT_DELAY_MS = 1000;
@@ -994,7 +1003,6 @@
     const state = {
       gameMode: "reading", // "reading" | "scramble"
       sentenceOrder: "random", // "random" | "sequential"
-      isSoloMode: false,
       allStudents: [],
       remainingStudentPool: [],
       completedStudentsCount: 0,
@@ -1034,6 +1042,7 @@
       // Setup Screen
       setupScreen: document.getElementById("setupScreen"),
       studentNamesInput: document.getElementById("studentNamesInput"),
+      studentValidationAlert: document.getElementById("studentValidationAlert"),
       btnFillSampleNames: document.getElementById("btnFillSampleNames"),
       btnClearNames: document.getElementById("btnClearNames"),
       previewStudentCount: document.getElementById("previewStudentCount"),
@@ -1130,7 +1139,7 @@
       btnEditStudentsAfterEnd: document.getElementById("btnEditStudentsAfterEnd")
     };
 
-    // Penyimpanan timer dan objek Audio aktif untuk pembersihan ketat
+    // Penyimpanan timer dan objek suara aktif untuk pembersihan ketat
     let activeTimeouts = [];
     let activeIntervals = [];
     let activeAudio = null;
@@ -1151,7 +1160,7 @@
     }
 
     /**
-     * Menghentikan seluruh audio & timer aktif seketika agar tidak ada audio nyangkut.
+     * Menghentikan seluruh suara & timer aktif seketika agar tidak ada suara nyangkut.
      */
     function hardStopAllMediaAndTimers() {
       state.sessionToken += 1;
@@ -1220,7 +1229,7 @@
 
     /**
      * =========================================================================
-     * 3. PARSING INPUT NAMA SISWA & PRATINJAU AWAL
+     * 3. PARSING INPUT NAMA SISWA & VALIDASI WAJIB ISI
      * =========================================================================
      */
     function parseStudentNames(rawText) {
@@ -1230,17 +1239,37 @@
         .filter((name) => name.length > 0);
     }
 
+    function clearStudentValidationAlert() {
+      dom.studentValidationAlert.classList.add("hidden");
+      dom.studentNamesInput.classList.remove("border-rose-400", "bg-rose-50/40", "shake-gentle");
+      dom.studentNamesInput.classList.add("border-sky-200", "bg-sky-50/40");
+    }
+
+    function triggerStudentValidationAlert() {
+      dom.studentValidationAlert.classList.remove("hidden");
+      dom.studentNamesInput.classList.remove("border-sky-200", "bg-sky-50/40", "shake-gentle");
+      void dom.studentNamesInput.offsetWidth;
+      dom.studentNamesInput.classList.add("border-rose-400", "bg-rose-50/40", "shake-gentle");
+      dom.studentNamesInput.focus();
+    }
+
     function updateStudentPreview() {
       const names = parseStudentNames(dom.studentNamesInput.value);
 
+      if (names.length > 0) {
+        clearStudentValidationAlert();
+      }
+
       if (names.length === 0) {
-        dom.previewStudentCount.textContent = "1 Sesi Mandiri (6 Kalimat)";
+        dom.previewStudentCount.textContent = "0 siswa (wajib diisi)";
+        dom.previewStudentCount.className = "px-2 py-0.5 rounded-full bg-rose-100 text-rose-700";
         dom.previewStudentChips.innerHTML =
-          '<span class="text-xs text-slate-400 italic">Kosong = 1 sesi langsung (6 kalimat) tanpa acak nama...</span>';
+          '<span class="text-xs text-slate-400 italic">Belum ada nama siswa diinputkan...</span>';
         return;
       }
 
       dom.previewStudentCount.textContent = `${names.length} siswa × 6 kalimat`;
+      dom.previewStudentCount.className = "px-2 py-0.5 rounded-full bg-sky-100 text-sky-700";
       dom.previewStudentChips.innerHTML = names
         .map(
           (name, idx) =>
@@ -1267,10 +1296,10 @@
 
     /**
      * =========================================================================
-     * 4. PEMUTARAN AUDIO MURNI FORMAT .MP3 (KATA & KALIMAT) TANPA TTS
+     * 4. PEMUTARAN SUARA KATA & KALIMAT
      * =========================================================================
      */
-    function getMp3PathForWord(word) {
+    function buildWordTrackUrl(word) {
       const cleanWord = word
         .toLowerCase()
         .replace(/[^\p{L}\p{N}\s-]/gu, "")
@@ -1279,14 +1308,14 @@
       return `audio/${cleanWord}.mp3`;
     }
 
-    function getMp3PathForSentence(sentenceId) {
+    function buildSentenceTrackUrl(sentenceId) {
       return `audio/kalimat-${sentenceId}.mp3`;
     }
 
     /**
-     * Memutar file audio `.mp3` apa pun (kata maupun kalimat) secara bersih.
+     * Memutar file suara secara bersih.
      */
-    function playMp3FileOnce(mp3Path, expectedToken, fallbackDurationMs = FALLBACK_BEAT_DURATION_MS) {
+    function playSoundTrackOnce(trackUrl, expectedToken, fallbackDurationMs = FALLBACK_BEAT_DURATION_MS) {
       return new Promise((resolve) => {
         if (state.sessionToken !== expectedToken) {
           resolve({ ok: false, aborted: true });
@@ -1305,7 +1334,7 @@
 
         const audio = new Audio();
         audio.preload = "auto";
-        audio.src = mp3Path;
+        audio.src = trackUrl;
         activeAudio = audio;
 
         let settled = false;
@@ -1351,14 +1380,12 @@
     }
 
     /**
-     * Memutar audio kalimat penuh secara manual saat guru/siswa menekan tombol
-     * "Dengarkan Kalimat Lagi" (`audio/kalimat-<id>.mp3`).
+     * Memutar suara kalimat penuh secara manual saat tombol "Dengarkan Kalimat Lagi" ditekan.
      */
     async function handleManualPlaySentenceAudio(statusElement) {
       const sentenceObj = state.turnSentences[state.sentenceIndex];
       if (!sentenceObj) return;
 
-      // Hentikan audio sebelumnya agar tidak bertabrakan, tanpa mereset layar saat ini
       if (activeAudio) {
         try {
           activeAudio.onended = null;
@@ -1370,22 +1397,22 @@
       }
 
       const token = state.sessionToken;
-      const mp3Path = getMp3PathForSentence(sentenceObj.id);
+      const trackUrl = buildSentenceTrackUrl(sentenceObj.id);
 
       setSentenceButtonPlayingVisual(true);
       if (statusElement) {
-        statusElement.textContent = `Memutar ${mp3Path}...`;
+        statusElement.textContent = `Mendengarkan kalimat: "${sentenceObj.fullText}"`;
       }
 
-      const result = await playMp3FileOnce(mp3Path, token, 1100);
+      const result = await playSoundTrackOnce(trackUrl, token, 1100);
       if (state.sessionToken !== token) return;
 
       setSentenceButtonPlayingVisual(false);
       if (statusElement) {
         if (result.ok) {
-          statusElement.textContent = `Selesai memutar ${mp3Path}.`;
+          statusElement.textContent = "Selesai memutar contoh kalimat.";
         } else {
-          statusElement.textContent = `File ${mp3Path} belum ditemukan di folder audio/.`;
+          statusElement.textContent = "Suara kalimat belum tersedia untuk nomor ini.";
         }
       }
     }
@@ -1394,21 +1421,21 @@
      * Menjalankan siklus 2x pemutaran untuk satu kata tertentu pada Mode 1.
      */
     async function playWordTwiceCycle(word, expectedToken) {
-      const mp3Path = getMp3PathForWord(word);
+      const trackUrl = buildWordTrackUrl(word);
       dom.btnReplayWord.disabled = true;
 
       // Putaran 1
       if (state.sessionToken !== expectedToken) return false;
-      dom.repeatCounterBadge.textContent = "Putaran Audio: 1 / 2";
-      dom.audioStatusText.textContent = `Memutar ${mp3Path} (Putaran 1 dari 2)...`;
+      dom.repeatCounterBadge.textContent = "Putaran Suara: 1 / 2";
+      dom.audioStatusText.textContent = `Mendengarkan kata "${word}" (Putaran 1 dari 2)...`;
       setSpeakerPulse(true);
 
-      const res1 = await playMp3FileOnce(mp3Path, expectedToken, FALLBACK_BEAT_DURATION_MS);
+      const res1 = await playSoundTrackOnce(trackUrl, expectedToken, FALLBACK_BEAT_DURATION_MS);
       setSpeakerPulse(false);
       if (res1.aborted || state.sessionToken !== expectedToken) return false;
 
       if (!res1.ok) {
-        dom.audioStatusText.textContent = `Ketukan visual 1/2 (${mp3Path} belum ada)`;
+        dom.audioStatusText.textContent = `Ketukan visual kata "${word}" (1/2)`;
       }
 
       // Jeda antar-putar (~1000ms)
@@ -1416,11 +1443,11 @@
       if (!okPause1) return false;
 
       // Putaran 2
-      dom.repeatCounterBadge.textContent = "Putaran Audio: 2 / 2";
-      dom.audioStatusText.textContent = `Memutar ${mp3Path} (Putaran 2 dari 2)...`;
+      dom.repeatCounterBadge.textContent = "Putaran Suara: 2 / 2";
+      dom.audioStatusText.textContent = `Mendengarkan kata "${word}" (Putaran 2 dari 2)...`;
       setSpeakerPulse(true);
 
-      const res2 = await playMp3FileOnce(mp3Path, expectedToken, FALLBACK_BEAT_DURATION_MS);
+      const res2 = await playSoundTrackOnce(trackUrl, expectedToken, FALLBACK_BEAT_DURATION_MS);
       setSpeakerPulse(false);
       if (res2.aborted || state.sessionToken !== expectedToken) return false;
 
@@ -1428,7 +1455,7 @@
       if (res2.ok) {
         dom.audioStatusText.textContent = `Selesai 2x putaran untuk "${word}".`;
       } else {
-        dom.audioStatusText.textContent = `Selesai ketukan visual 2x (${mp3Path} belum ada).`;
+        dom.audioStatusText.textContent = `Selesai ketukan visual 2x untuk "${word}".`;
       }
 
       return true;
@@ -1449,6 +1476,15 @@
 
     function startGameFromSetup() {
       const parsedNames = parseStudentNames(dom.studentNamesInput.value);
+
+      // Tolak mulai permainan jika belum ada siswa yang diinputkan
+      if (parsedNames.length === 0) {
+        triggerStudentValidationAlert();
+        return;
+      }
+
+      clearStudentValidationAlert();
+
       const selectedMode = document.querySelector('input[name="gameMode"]:checked')?.value || "reading";
       const selectedOrder = document.querySelector('input[name="sentenceOrder"]:checked')?.value || "random";
 
@@ -1456,8 +1492,7 @@
 
       state.gameMode = selectedMode;
       state.sentenceOrder = selectedOrder;
-      state.isSoloMode = parsedNames.length === 0;
-      state.allStudents = state.isSoloMode ? ["Siswa Latihan"] : [...parsedNames];
+      state.allStudents = [...parsedNames];
       state.remainingStudentPool = [...state.allStudents];
       state.completedStudentsCount = 0;
       state.currentStudent = "";
@@ -1479,12 +1514,7 @@
       dom.btnBackToSetup.classList.remove("hidden");
       dom.teacherGradingPanel.classList.remove("hidden");
 
-      if (state.isSoloMode) {
-        // Tanpa nama siswa: langsung mulai 1 sesi latihan (6 kalimat)
-        prepareStudentTurn("Siswa Latihan", false);
-      } else {
-        beginShuffleStudentStage();
-      }
+      beginShuffleStudentStage();
     }
 
     /**
@@ -1603,7 +1633,7 @@
 
     /**
      * =========================================================================
-     * 7. MODE 1: MEMBACA KALIMAT (KATA PER KATA 2X -> KALIMAT UTUH + TOMBOL AUDIO)
+     * 7. MODE 1: MEMBACA KALIMAT (KATA PER KATA 2X -> KALIMAT UTUH + TOMBOL SUARA)
      * =========================================================================
      */
     async function startWordByWordSequence(startIdx = 0) {
@@ -1666,7 +1696,7 @@
 
       dom.sentenceStudentName.textContent = state.currentStudent;
       dom.fullSentenceText.textContent = sentenceObj.fullText;
-      dom.sentenceAudioStatusText.textContent = `Siap memutar audio/kalimat-${sentenceObj.id}.mp3 jika tombol ditekan.`;
+      dom.sentenceAudioStatusText.textContent = "Klik tombol di atas jika siswa perlu mendengar contoh kalimat.";
 
       setGradingButtonsEnabled(true);
       dom.gradingHint.textContent = `Nilai bacaan ${state.currentStudent} (Kalimat ${state.sentenceIndex + 1} / ${SENTENCES_PER_STUDENT}).`;
@@ -1675,7 +1705,7 @@
 
     /**
      * =========================================================================
-     * 8. MODE 2: MENYUSUN KALIMAT ACAK (INTERAKTIF + AUDIO PER KATA & KALIMAT)
+     * 8. MODE 2: MENYUSUN KALIMAT ACAK (INTERAKTIF + SUARA PER KATA & KALIMAT)
      * =========================================================================
      */
     function startSentenceScrambleStage() {
@@ -1692,10 +1722,9 @@
         "pop-in w-full bg-gradient-to-b from-white to-violet-50/40 rounded-[2rem] shadow-xl border-4 border-violet-300 px-5 py-6 sm:px-8 sm:py-8 min-h-[320px] sm:min-h-[360px] flex flex-col items-center justify-center text-center transition-colors duration-300";
 
       dom.scrambleStudentName.textContent = state.currentStudent;
-      dom.scrambleAudioStatusText.textContent = `Klik kartu kata untuk mendengar bunyinya atau tekan "Dengarkan Kalimat Lagi" (kalimat-${sentenceObj.id}.mp3).`;
+      dom.scrambleAudioStatusText.textContent = 'Klik kartu kata untuk mendengar bunyinya atau tekan "Dengarkan Kalimat Lagi".';
       dom.scrambleFeedbackBanner.classList.add("hidden");
 
-      // Buat daftar kartu kata acak (diacak sampai tidak identik dengan urutan asli jika > 1 kata)
       const indexedWords = sentenceObj.words.map((w, idx) => ({
         uid: `tile-${idx}`,
         word: w,
@@ -1717,14 +1746,12 @@
 
       renderScrambleZones();
 
-      // Guru dapat menilai kapan saja selama mode susun kalimat berlangsung
       setGradingButtonsEnabled(true);
       dom.gradingHint.textContent = `Nilai kemampuan ${state.currentStudent} menyusun kalimat (${state.sentenceIndex + 1} / ${SENTENCES_PER_STUDENT}).`;
       triggerCenterCardPop();
     }
 
     function renderScrambleZones() {
-      // 1. Render Zona Jawaban (kata-kata yang sudah dipilih siswa)
       if (state.scrambleSelectedIds.length === 0) {
         dom.scrambleAnswerZone.innerHTML =
           '<span class="text-xs sm:text-sm text-slate-400 italic">Klik kartu kata acak di bawah...</span>';
@@ -1748,7 +1775,6 @@
           .join("");
       }
 
-      // 2. Render Zona Bank Kata Acak (kata-kata yang belum dipilih)
       const availableTiles = state.scrambleTiles.filter((t) => !t.placed);
       if (availableTiles.length === 0) {
         dom.scrambleBankZone.innerHTML =
@@ -1783,15 +1809,14 @@
       dom.scrambleFeedbackBanner.classList.add("hidden");
       renderScrambleZones();
 
-      // Putar audio kata tersebut 1x secara bersih
       const token = state.sessionToken;
-      const mp3Path = getMp3PathForWord(tile.word);
-      dom.scrambleAudioStatusText.textContent = `Memutar ${mp3Path}...`;
-      const res = await playMp3FileOnce(mp3Path, token, 450);
+      const trackUrl = buildWordTrackUrl(tile.word);
+      dom.scrambleAudioStatusText.textContent = `Mendengarkan kata "${tile.word}"...`;
+      const res = await playSoundTrackOnce(trackUrl, token, 450);
       if (state.sessionToken === token) {
         dom.scrambleAudioStatusText.textContent = res.ok
           ? `Kata "${tile.word}" diputar.`
-          : `File ${mp3Path} belum ada di folder audio/.`;
+          : `Suara kata "${tile.word}" belum tersedia.`;
       }
     }
 
@@ -1893,7 +1918,6 @@
           state.sentenceIndex += 1;
           launchCurrentSentenceInMode();
         } else {
-          // Siswa telah menyelesaikan kuota 6 kalimatnya!
           completeCurrentStudentTurn();
         }
       }, AFTER_GRADE_DELAY_MS);
@@ -1910,7 +1934,6 @@
 
       const { lancar, kurang, tidak, points } = state.currentTurnStats;
 
-      // Penentuan kategori mayoritas dari 6 kalimat
       let finalCategory = "kurang";
       if (lancar >= 4 || (lancar > kurang && lancar > tidak)) {
         finalCategory = "lancar";
@@ -1932,7 +1955,6 @@
       state.studentCategoryRecords[finalCategory].push(studentSummaryRecord);
       renderSidePanels();
 
-      // Tampilkan kartu ringkasan giliran siswa
       hideAllCenterViews();
       dom.studentTurnSummaryView.classList.remove("hidden");
       dom.teacherGradingPanel.classList.add("hidden");
@@ -1959,19 +1981,14 @@
         dom.turnSummaryCategoryBadge.textContent = `Panel Kanan: Kurang Lancar (${points} Poin)`;
       }
 
-      if (state.isSoloMode) {
-        dom.turnRemainingStudentsText.textContent = "Sesi latihan mandiri 6 kalimat telah selesai.";
-        dom.btnNextStudentTurn.textContent = "Latihan 6 Kalimat Lagi";
+      const remainingCount = state.remainingStudentPool.length;
+      if (remainingCount > 0) {
+        dom.turnRemainingStudentsText.textContent = `Sisa siswa yang belum maju: ${remainingCount} siswa.`;
+        dom.btnNextStudentTurn.textContent = "Acak Siswa Berikutnya";
       } else {
-        const remainingCount = state.remainingStudentPool.length;
-        if (remainingCount > 0) {
-          dom.turnRemainingStudentsText.textContent = `Sisa siswa yang belum maju: ${remainingCount} siswa.`;
-          dom.btnNextStudentTurn.textContent = "Acak Siswa Berikutnya";
-        } else {
-          dom.turnRemainingStudentsText.textContent =
-            "Semua siswa dalam daftar sudah mendapat giliran 6 kalimat!";
-          dom.btnNextStudentTurn.textContent = "Acak Putaran Baru";
-        }
+        dom.turnRemainingStudentsText.textContent =
+          "Semua siswa dalam daftar sudah mendapat giliran 6 kalimat!";
+        dom.btnNextStudentTurn.textContent = "Acak Putaran Baru";
       }
 
       updateTopProgressUI();
@@ -2180,6 +2197,7 @@
     function returnToSetupScreen() {
       hardStopAllMediaAndTimers();
       state.stage = "setup";
+      clearStudentValidationAlert();
       dom.mainGameLayout.classList.add("hidden");
       dom.endScreenSection.classList.add("hidden");
       dom.btnBackToSetup.classList.add("hidden");
@@ -2254,11 +2272,7 @@
 
     // Student Turn Summary Listeners
     dom.btnNextStudentTurn.addEventListener("click", () => {
-      if (state.isSoloMode) {
-        prepareStudentTurn("Siswa Latihan", true);
-      } else {
-        beginShuffleStudentStage();
-      }
+      beginShuffleStudentStage();
     });
 
     dom.btnFinishClassNow.addEventListener("click", showFinalEndScreen);
