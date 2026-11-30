@@ -1,2280 +1,1748 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BIPA Kids — Game Belajar Membaca</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reading — BIPA Kids</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
 
-  <!-- Tailwind CSS untuk tata letak responsif -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 45%, #fefce8 100%);
+    color: #0f172a;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
 
-  <!-- Google Fonts ramah anak: Fredoka & Poppins -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+  .display-font {
+    font-family: 'Fredoka', 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
 
-  <style>
-    :root {
-      --font-display: 'Fredoka', ui-rounded, 'Segoe UI', sans-serif;
-      --font-body: 'Poppins', system-ui, -apple-system, sans-serif;
+  .app-shell {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* Top Bar */
+  .top-bar {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border: 2px solid #bae6fd;
+    border-radius: 22px;
+    padding: 14px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 8px 24px rgba(2, 132, 199, 0.08);
+    margin-bottom: 20px;
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: #f1f5f9;
+    color: #334155;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 13px;
+    transition: background 0.15s ease;
+  }
+
+  .back-link:hover {
+    background: #e2e8f0;
+  }
+
+  .title-badge {
+    font-size: 20px;
+    font-weight: 700;
+    color: #0369a1;
+  }
+
+  .top-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .score-pill {
+    background: #fef3c7;
+    border: 2px solid #fde68a;
+    color: #92400e;
+    font-weight: 800;
+    font-size: 14px;
+    padding: 8px 14px;
+    border-radius: 999px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 14px;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-sm {
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+
+  .btn-primary {
+    background: #0284c7;
+    color: #ffffff;
+    padding: 12px 22px;
+    font-size: 15px;
+    box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: #0369a1;
+  }
+
+  .btn-secondary {
+    background: #e0f2fe;
+    color: #0369a1;
+    padding: 10px 16px;
+    font-size: 14px;
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background: #bae6fd;
+  }
+
+  .btn-neutral {
+    background: #f1f5f9;
+    color: #334155;
+    padding: 10px 16px;
+    font-size: 14px;
+  }
+
+  .btn-neutral:hover:not(:disabled) {
+    background: #e2e8f0;
+  }
+
+  /* Setup Screen */
+  .setup-card {
+    max-width: 780px;
+    margin: 24px auto;
+    background: #ffffff;
+    border: 2px solid #bae6fd;
+    border-radius: 28px;
+    padding: 32px;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+  }
+
+  .setup-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 8px;
+  }
+
+  .setup-desc {
+    color: #475569;
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 22px;
+  }
+
+  .form-label {
+    display: block;
+    font-weight: 700;
+    font-size: 14px;
+    color: #1e293b;
+    margin-bottom: 8px;
+  }
+
+  textarea.name-input {
+    width: 100%;
+    min-height: 140px;
+    border: 2px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 14px 16px;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #0f172a;
+    background: #f8fafc;
+    resize: vertical;
+  }
+
+  textarea.name-input:focus {
+    outline: none;
+    border-color: #0284c7;
+    background: #ffffff;
+  }
+
+  .setup-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+    margin-bottom: 24px;
+  }
+
+  .option-box {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 16px;
+  }
+
+  .option-box select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 2px solid #cbd5e1;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    background: #ffffff;
+    color: #0f172a;
+    margin-top: 6px;
+  }
+
+  .preview-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .chip {
+    background: #e0f2fe;
+    color: #0369a1;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+
+  .error-text {
+    color: #dc2626;
+    font-weight: 700;
+    font-size: 14px;
+    margin-top: 10px;
+    min-height: 20px;
+  }
+
+  /* 3-Column Arena */
+  .arena-grid {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr) 240px;
+    gap: 18px;
+    align-items: start;
+  }
+
+  @media (max-width: 1024px) {
+    .arena-grid {
+      grid-template-columns: 1fr;
     }
+  }
 
-    body {
-      font-family: var(--font-body);
-      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 50%, #f0f9ff 100%);
-      min-height: 100vh;
-      color: #0f172a;
-      overflow-x: hidden;
-    }
+  .side-panel {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 18px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  }
 
-    .font-display {
-      font-family: var(--font-display);
-    }
+  .side-panel.left-panel {
+    border: 2px solid #86efac;
+  }
 
-    /* Animasi awan lembut di latar belakang */
-    @keyframes floatCloud {
-      0%, 100% {
-        transform: translateX(0px) translateY(0px);
-      }
-      50% {
-        transform: translateX(14px) translateY(-6px);
-      }
-    }
+  .side-panel.right-panel {
+    border: 2px solid #fca5a5;
+  }
 
-    .cloud-float {
-      animation: floatCloud 7.5s ease-in-out infinite;
-    }
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+  }
 
-    .cloud-float-delayed {
-      animation: floatCloud 9.5s ease-in-out 2s infinite;
-    }
+  .panel-title {
+    font-size: 16px;
+    font-weight: 800;
+  }
 
-    /* Animasi denyut ikon pelantang suara */
-    @keyframes speakerPulse {
-      0% {
-        transform: scale(1);
-        box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.45);
-      }
-      70% {
-        transform: scale(1.12);
-        box-shadow: 0 0 0 18px rgba(2, 132, 199, 0);
-      }
-      100% {
-        transform: scale(1);
-        box-shadow: 0 0 0 0 rgba(2, 132, 199, 0);
-      }
-    }
+  .left-panel .panel-title {
+    color: #15803d;
+  }
 
-    .speaker-active {
-      animation: speakerPulse 1s infinite;
-    }
+  .right-panel .panel-title {
+    color: #b91c1c;
+  }
 
-    /* Animasi kartu muncul */
-    @keyframes popIn {
-      0% {
-        opacity: 0;
-        transform: scale(0.94) translateY(10px);
-      }
-      100% {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-      }
-    }
+  .count-badge {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
 
-    .pop-in {
-      animation: popIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
+  .left-panel .count-badge {
+    background: #dcfce7;
+    color: #166534;
+  }
 
-    /* Animasi rolling/slot acak nama siswa */
-    @keyframes slotBounce {
-      0%, 100% {
-        transform: scale(1);
-      }
-      50% {
-        transform: scale(1.04);
-      }
-    }
+  .right-panel .count-badge {
+    background: #fee2e2;
+    color: #991b1b;
+  }
 
-    .rolling-active {
-      animation: slotBounce 0.18s ease-in-out infinite;
-    }
+  .student-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 90px;
+  }
 
-    /* Animasi getar lembut saat susunan kalimat belum tepat */
-    @keyframes gentleShake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-6px); }
-      40% { transform: translateX(6px); }
-      60% { transform: translateX(-4px); }
-      80% { transform: translateX(4px); }
-    }
+  .student-item {
+    padding: 10px 12px;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
 
-    .shake-gentle {
-      animation: gentleShake 0.4s ease-in-out;
-    }
+  .left-panel .student-item {
+    background: #f0fdf4;
+    color: #14532d;
+    border: 1px solid #bbf7d0;
+  }
 
-    /* Animasi melayang notifikasi skor */
-    @keyframes floatScore {
-      0% {
-        opacity: 0;
-        transform: translateY(8px) scale(0.9);
-      }
-      20% {
-        opacity: 1;
-        transform: translateY(0px) scale(1.05);
-      }
-      85% {
-        opacity: 1;
-        transform: translateY(-10px) scale(1);
-      }
-      100% {
-        opacity: 0;
-        transform: translateY(-18px) scale(0.96);
-      }
-    }
+  .right-panel .student-item.not-fluent {
+    background: #fef2f2;
+    color: #7f1d1d;
+    border: 1px solid #fecaca;
+  }
 
-    .score-toast-anim {
-      animation: floatScore 1.2s ease-out forwards;
-    }
+  .right-panel .student-item.mid-fluent {
+    background: #fffbeb;
+    color: #78350f;
+    border: 1px solid #fde68a;
+  }
 
-    /* Tombol taktil ramah anak */
-    .btn-tactile {
-      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
-    }
+  .sub-tag {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.85);
+    white-space: nowrap;
+  }
 
-    .btn-tactile:hover:not(:disabled) {
-      filter: brightness(1.03);
-      transform: translateY(-2px);
-    }
+  .empty-note {
+    color: #94a3b8;
+    font-size: 13px;
+    font-style: italic;
+    padding: 12px 4px;
+  }
 
-    .btn-tactile:active:not(:disabled) {
-      transform: translateY(2px);
+  /* Center Stage */
+  .stage-card {
+    background: #ffffff;
+    border: 2px solid #bae6fd;
+    border-radius: 28px;
+    padding: 28px;
+    box-shadow: 0 14px 36px rgba(2, 132, 199, 0.08);
+    min-height: 440px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .shuffle-box {
+    text-align: center;
+    padding: 28px 16px;
+  }
+
+  .shuffle-rolling {
+    font-size: 42px;
+    font-weight: 700;
+    color: #0284c7;
+    background: #f0f9ff;
+    border: 3px dashed #7dd3fc;
+    border-radius: 24px;
+    padding: 24px 20px;
+    margin: 18px auto;
+    max-width: 480px;
+    transition: transform 0.1s ease;
+  }
+
+  .shuffle-rolling.locked {
+    border-style: solid;
+    border-color: #0284c7;
+    background: #e0f2fe;
+    color: #0c4a6e;
+  }
+
+  .active-student-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #f0f9ff;
+    border: 2px solid #bae6fd;
+    border-radius: 18px;
+    padding: 12px 18px;
+  }
+
+  .student-spotlight {
+    font-size: 20px;
+    font-weight: 800;
+    color: #0369a1;
+  }
+
+  .quota-badge {
+    background: #0284c7;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 12px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #0284c7, #22c55e);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  /* Word Stage */
+  .word-display-area {
+    text-align: center;
+    padding: 24px 12px;
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 24px;
+  }
+
+  .topic-tag {
+    display: inline-block;
+    background: #e0f2fe;
+    color: #0369a1;
+    font-weight: 800;
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+
+  .single-word {
+    font-size: clamp(48px, 8vw, 76px);
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.2;
+    margin: 10px 0 18px;
+    letter-spacing: 0.5px;
+  }
+
+  .speaker-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #ffffff;
+    border: 2px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #334155;
+  }
+
+  .speaker-icon.pulse {
+    animation: pulseSpeaker 0.8s ease-in-out infinite;
+    color: #0284c7;
+  }
+
+  @keyframes pulseSpeaker {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.25); }
+  }
+
+  .word-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .word-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    background: #cbd5e1;
+  }
+
+  .word-dot.done {
+    background: #22c55e;
+  }
+
+  .word-dot.current {
+    background: #0284c7;
+    transform: scale(1.25);
+  }
+
+  /* Sentence Reading Stage */
+  .sentence-box {
+    background: #fffbeb;
+    border: 3px solid #fcd34d;
+    border-radius: 24px;
+    padding: 26px 20px;
+    text-align: center;
+  }
+
+  .full-sentence-text {
+    font-size: clamp(28px, 4.5vw, 42px);
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1.45;
+    margin: 12px 0 18px;
+  }
+
+  /* Arrange Mode */
+  .answer-tray {
+    min-height: 82px;
+    background: #f0f9ff;
+    border: 2px dashed #38bdf8;
+    border-radius: 20px;
+    padding: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    margin: 14px 0;
+  }
+
+  .pool-tray {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin: 14px 0 18px;
+  }
+
+  .word-tile {
+    background: #ffffff;
+    border: 2px solid #0284c7;
+    color: #0f172a;
+    font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+    font-size: 24px;
+    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: 16px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(2, 132, 199, 0.12);
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+
+  .word-tile:hover:not(:disabled) {
+    transform: translateY(-2px);
+    background: #e0f2fe;
+  }
+
+  .word-tile.placed {
+    background: #fef3c7;
+    border-color: #f59e0b;
+  }
+
+  .word-tile:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .feedback-banner {
+    font-weight: 800;
+    font-size: 15px;
+    padding: 10px 16px;
+    border-radius: 14px;
+    margin: 10px 0;
+    text-align: center;
+  }
+
+  .feedback-ok {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .feedback-warn {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  /* Grading Panel */
+  .grade-panel {
+    border-top: 2px dashed #e2e8f0;
+    padding-top: 18px;
+  }
+
+  .grade-label {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 800;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+  }
+
+  .grade-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  @media (max-width: 640px) {
+    .grade-buttons {
+      grid-template-columns: 1fr;
     }
-  </style>
+  }
+
+  .btn-lancar {
+    background: #16a34a;
+    color: #ffffff;
+    padding: 14px 16px;
+    font-size: 15px;
+    box-shadow: 0 6px 14px rgba(22, 163, 74, 0.25);
+  }
+
+  .btn-lancar:hover:not(:disabled) {
+    background: #15803d;
+  }
+
+  .btn-kurang {
+    background: #eab308;
+    color: #1e293b;
+    padding: 14px 16px;
+    font-size: 15px;
+    box-shadow: 0 6px 14px rgba(234, 179, 8, 0.25);
+  }
+
+  .btn-kurang:hover:not(:disabled) {
+    background: #ca8a04;
+  }
+
+  .btn-tidak {
+    background: #dc2626;
+    color: #ffffff;
+    padding: 14px 16px;
+    font-size: 15px;
+    box-shadow: 0 6px 14px rgba(220, 38, 38, 0.25);
+  }
+
+  .btn-tidak:hover:not(:disabled) {
+    background: #b91c1c;
+  }
+
+  /* Summary & Final Cards */
+  .summary-card {
+    text-align: center;
+    padding: 16px;
+  }
+
+  .summary-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+  }
+
+  .stat-box {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 14px;
+  }
+
+  .stat-num {
+    font-size: 26px;
+    font-weight: 800;
+    color: #0369a1;
+  }
+
+  .stat-caption {
+    font-size: 12px;
+    font-weight: 700;
+    color: #64748b;
+    margin-top: 4px;
+  }
+
+  .recap-table-wrap {
+    overflow-x: auto;
+    margin-top: 16px;
+  }
+
+  table.recap-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    text-align: left;
+  }
+
+  table.recap-table th,
+  table.recap-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  table.recap-table th {
+    background: #f1f5f9;
+    font-weight: 800;
+    color: #1e293b;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+</style>
 </head>
-<body class="relative flex flex-col justify-between min-h-screen">
-
-  <!-- Dekorasi Awan Latar Belakang -->
-  <div class="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true">
-    <svg class="cloud-float absolute top-6 left-4 w-28 sm:w-36 text-white/80" viewBox="0 0 120 64" fill="currentColor">
-      <path d="M28 54h66a16 16 0 0 0 2.2-31.9A24 24 0 0 0 49.5 10 20 20 0 0 0 28 28a13 13 0 0 0 0 26z"/>
-    </svg>
-    <svg class="cloud-float-delayed absolute top-16 right-6 w-32 sm:w-44 text-white/75" viewBox="0 0 120 64" fill="currentColor">
-      <path d="M28 54h66a16 16 0 0 0 2.2-31.9A24 24 0 0 0 49.5 10 20 20 0 0 0 28 28a13 13 0 0 0 0 26z"/>
-    </svg>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- HEADER APLIKASI                                                       -->
-  <!-- ===================================================================== -->
-  <header class="relative z-10 w-full max-w-7xl mx-auto px-3 sm:px-6 pt-3 sm:pt-5">
-    <div class="flex flex-wrap items-center justify-between gap-3 bg-white/95 backdrop-blur rounded-3xl px-4 py-3 sm:px-6 sm:py-3.5 shadow-md border-2 border-sky-200">
-      <!-- Identitas Game -->
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-sky-500 text-white flex items-center justify-center shadow-sm shrink-0">
-          <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-          </svg>
-        </div>
-        <div>
-          <h1 class="font-display text-lg sm:text-xl font-bold text-sky-900 leading-tight">
-            BIPA Kids — Belajar Membaca
-          </h1>
-          <p id="headerSubtitle" class="text-xs sm:text-sm font-semibold text-sky-600">
-            Topik: Hobi &amp; Kegiatan Sehari-hari + Jam
-          </p>
-        </div>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <div class="brand-group">
+        <a href="../" class="back-link">← Games</a>
+        <span class="title-badge display-font">📖 Reading — BIPA Kids</span>
       </div>
-
-      <!-- Kontrol Kanan: Tombol Ulangi & Papan Skor Kelas -->
-      <div class="flex items-center gap-2.5 sm:gap-3 ml-auto">
-        <button
-          id="btnBackToSetup"
-          type="button"
-          class="hidden btn-tactile px-3.5 py-2 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs sm:text-sm font-semibold border border-sky-300 cursor-pointer"
-        >
-          Atur Nama / Ulangi
-        </button>
-
-        <div class="relative bg-amber-50 border-2 border-amber-300 rounded-2xl px-3.5 py-1.5 sm:px-4 sm:py-2 text-right shadow-sm">
-          <div class="text-[11px] sm:text-xs font-bold text-amber-700 uppercase tracking-wide">
-            Skor Kelas
-          </div>
-          <div id="scoreDisplay" class="font-display text-xl sm:text-2xl font-bold text-amber-600 leading-none">
-            0
-          </div>
-          <div
-            id="scoreToast"
-            class="hidden absolute -bottom-8 right-1 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-bold shadow whitespace-nowrap pointer-events-none"
-          >
-            +100 Poin!
-          </div>
-        </div>
+      <div class="top-controls">
+        <span class="score-pill" id="totalScorePill">Total Poin: 0</span>
+        <button type="button" class="btn btn-neutral btn-sm" id="btnBackSetup">Pengaturan</button>
+        <button type="button" class="btn btn-neutral btn-sm" id="btnResetAll">Ulangi Semua</button>
       </div>
     </div>
-  </header>
 
-  <!-- ===================================================================== -->
-  <!-- KONTEN UTAMA                                                          -->
-  <!-- ===================================================================== -->
-  <main class="relative z-10 flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col justify-center">
-
-    <!-- =================================================================== -->
-    <!-- LAYAR 1: INPUT NAMA SISWA & PENGATURAN AWAL                         -->
-    <!-- =================================================================== -->
-    <section id="setupScreen" class="pop-in w-full max-w-3xl mx-auto bg-white rounded-[2rem] shadow-xl border-4 border-sky-200 p-5 sm:p-8">
-      <div class="text-center mb-6">
-        <span class="inline-block px-3.5 py-1 rounded-full bg-sky-100 text-sky-700 text-xs sm:text-sm font-bold mb-2">
-          Persiapan Kelas BIPA Anak (6 Kalimat / Siswa)
-        </span>
-        <h2 class="font-display text-2xl sm:text-3xl font-bold text-sky-900">
-          Pengaturan Sesi &amp; Daftar Siswa
-        </h2>
-        <p class="text-xs sm:text-sm text-slate-600 mt-1">
-          Pilih mode permainan dan masukkan daftar nama siswa. Setiap siswa yang maju akan mengerjakan <strong>6 kalimat</strong>.
-        </p>
-      </div>
-
-      <!-- Pilihan Mode Permainan -->
-      <div class="mb-5 bg-indigo-50/70 rounded-2xl p-4 border border-indigo-200">
-        <span class="block text-xs sm:text-sm font-bold text-indigo-950 mb-2">
-          Pilih Mode Permainan:
-        </span>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label class="flex items-start gap-3 bg-white p-3.5 rounded-xl border-2 border-indigo-200 cursor-pointer has-[:checked]:border-sky-500 has-[:checked]:bg-sky-50/70 transition">
-            <input type="radio" name="gameMode" value="reading" checked class="mt-1 w-4 h-4 accent-sky-600" />
-            <div>
-              <div class="font-display text-sm sm:text-base font-bold text-sky-900">
-                1. Membaca Kalimat
-              </div>
-              <div class="text-[11px] sm:text-xs text-slate-600 leading-snug mt-0.5">
-                Kata muncul satu per satu (audio 2x), lalu kalimat utuh tampil untuk dibaca siswa.
-              </div>
-            </div>
-          </label>
-
-          <label class="flex items-start gap-3 bg-white p-3.5 rounded-xl border-2 border-indigo-200 cursor-pointer has-[:checked]:border-violet-500 has-[:checked]:bg-violet-50/70 transition">
-            <input type="radio" name="gameMode" value="scramble" class="mt-1 w-4 h-4 accent-violet-600" />
-            <div>
-              <div class="font-display text-sm sm:text-base font-bold text-violet-900">
-                2. Menyusun Kalimat Acak
-              </div>
-              <div class="text-[11px] sm:text-xs text-slate-600 leading-snug mt-0.5">
-                Siswa mengklik kartu kata acak (beraudio) untuk menyusun kalimat yang tepat.
-              </div>
-            </div>
-          </label>
-        </div>
-      </div>
-
-      <!-- Area Input Nama Siswa -->
-      <div class="space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <label for="studentNamesInput" class="text-xs sm:text-sm font-bold text-slate-700">
-            Daftar Nama Siswa (Opsional — kosongkan untuk 1 sesi latihan):
-          </label>
-          <div class="flex items-center gap-2">
-            <button
-              id="btnFillSampleNames"
-              type="button"
-              class="btn-tactile px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold border border-amber-300 cursor-pointer"
-            >
-              Isi Contoh Nama
-            </button>
-            <button
-              id="btnClearNames"
-              type="button"
-              class="btn-tactile px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300 cursor-pointer"
-            >
-              Hapus
-            </button>
-          </div>
-        </div>
-
-        <textarea
-          id="studentNamesInput"
-          rows="4"
-          placeholder="Contoh:&#10;Rina&#10;Budi&#10;Siti&#10;Andi&#10;Maya"
-          class="w-full rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none p-3.5 text-sm sm:text-base text-slate-800 bg-sky-50/40"
-        ></textarea>
-
-        <!-- Pratinjau Chip Nama Siswa -->
-        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
-          <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-2">
-            <span>Pratinjau Siswa yang Akan Bergiliran (6 Kalimat / Siswa):</span>
-            <span id="previewStudentCount" class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">Mode Latihan Mandiri</span>
-          </div>
-          <div id="previewStudentChips" class="flex flex-wrap gap-1.5 min-h-[28px] items-center">
-            <span class="text-xs text-slate-400 italic">Kosong = 1 sesi langsung (6 kalimat) tanpa acak nama...</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Pilihan Urutan Kalimat -->
-      <div class="mt-4 bg-sky-50/80 rounded-2xl p-4 border border-sky-200">
-        <span class="block text-xs sm:text-sm font-bold text-sky-900 mb-2">
-          Urutan 6 Kalimat per Giliran Siswa (dari Bank 11 Kalimat):
-        </span>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <label class="flex items-center gap-2.5 bg-white p-3 rounded-xl border-2 border-sky-200 cursor-pointer has-[:checked]:border-sky-500 has-[:checked]:bg-sky-50">
-            <input type="radio" name="sentenceOrder" value="random" checked class="w-4 h-4 accent-sky-600" />
-            <div>
-              <div class="text-xs sm:text-sm font-bold text-slate-800">Acak Tanpa Pengulangan</div>
-              <div class="text-[11px] text-slate-500">Memilih 6 kalimat acak berbeda tiap giliran</div>
-            </div>
-          </label>
-
-          <label class="flex items-center gap-2.5 bg-white p-3 rounded-xl border-2 border-sky-200 cursor-pointer has-[:checked]:border-sky-500 has-[:checked]:bg-sky-50">
-            <input type="radio" name="sentenceOrder" value="sequential" class="w-4 h-4 accent-sky-600" />
-            <div>
-              <div class="text-xs sm:text-sm font-bold text-slate-800">Berurutan (Nomor 1 s.d. 6)</div>
-              <div class="text-[11px] text-slate-500">Mengambil 6 kalimat pertama secara urut</div>
-            </div>
-          </label>
-        </div>
-      </div>
-
-      <!-- Catatan Aset Audio -->
-      <div class="mt-4 rounded-2xl bg-amber-50/90 border border-amber-200 px-4 py-3 text-xs text-amber-900">
-        <div class="font-bold mb-0.5">Info Aset Audio (.mp3 murni):</div>
-        <ul class="list-disc list-inside space-y-0.5 text-[11px] sm:text-xs text-amber-800">
-          <li>Audio per kata: <code class="font-semibold bg-white/80 px-1 rounded">audio/&lt;kata&gt;.mp3</code> (contoh: <code class="font-semibold">audio/saya.mp3</code>, <code class="font-semibold">audio/jam.mp3</code>)</li>
-          <li>Audio tombol <strong>"Dengarkan Kalimat Lagi"</strong>: <code class="font-semibold bg-white/80 px-1 rounded">audio/kalimat-1.mp3</code> s.d. <code class="font-semibold bg-white/80 px-1 rounded">audio/kalimat-11.mp3</code></li>
-        </ul>
-      </div>
-
-      <!-- Tombol Mulai Permainan -->
-      <div class="mt-6 text-center">
-        <button
-          id="btnStartGame"
-          type="button"
-          class="btn-tactile w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-display text-xl font-bold shadow-lg border-b-4 border-emerald-700 cursor-pointer"
-        >
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          Mulai Permainan
-        </button>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- LAYAR 2: TATA LETAK UTAMA 3 KOLOM RESPONSIF                         -->
-    <!-- =================================================================== -->
-    <section id="mainGameLayout" class="hidden w-full grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
-
-      <!-- ================================================================= -->
-      <!-- PANEL KIRI: DAFTAR SISWA "LANCAR"                                 -->
-      <!-- ================================================================= -->
-      <aside class="order-2 lg:order-1 lg:col-span-3 bg-white/95 rounded-3xl p-4 shadow-lg border-2 border-emerald-300">
-        <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b-2 border-emerald-100">
-          <div class="flex items-center gap-2">
-            <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 shrink-0"></span>
-            <h3 class="font-display text-base sm:text-lg font-bold text-emerald-800">
-              Lancar
-            </h3>
-          </div>
-          <span id="leftLancarBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
-            0 siswa
-          </span>
-        </div>
-
-        <div id="leftLancarList" class="space-y-2.5 max-h-[360px] lg:max-h-[540px] overflow-y-auto pr-1">
-          <p class="text-xs text-slate-400 italic text-center py-6">
-            Belum ada siswa di daftar Lancar.
-          </p>
-        </div>
-      </aside>
-
-      <!-- ================================================================= -->
-      <!-- PANEL TENGAH: AREA UTAMA PERMAINAN                                -->
-      <!-- ================================================================= -->
-      <div class="order-1 lg:order-2 lg:col-span-6 flex flex-col gap-4">
-
-        <!-- Bilah Progres 6 Kalimat Siswa & Info Mode -->
-        <div class="bg-white/95 rounded-2xl px-4 py-3 shadow-sm border border-sky-200">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-sky-900 mb-2">
-            <div class="flex items-center gap-2">
-              <span id="sentenceCounterText">Kalimat 1 / 6</span>
-              <span id="modeBadge" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-bold">
-                Mode: Membaca
-              </span>
-            </div>
-            <span id="topicBadge" class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 text-xs">
-              Topik: Hobi
-            </span>
-          </div>
-
-          <div class="w-full h-3 bg-sky-100 rounded-full overflow-hidden p-0.5 border border-sky-200">
-            <div
-              id="progressBarFill"
-              class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full transition-all duration-500 ease-out"
-              style="width: 16%;"
-            ></div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 pt-2 border-t border-slate-100 text-xs">
-            <div class="flex items-center gap-1.5">
-              <span class="text-slate-500 font-medium">Giliran Siswa:</span>
-              <span id="activeStudentPill" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">
-                Mengacak...
-              </span>
-              <span id="studentTurnScorePill" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">
-                0 poin
-              </span>
-            </div>
-            <span id="stageLabelText" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-semibold">
-              Acak Nama Siswa
-            </span>
-          </div>
-        </div>
-
-        <!-- KARTU UTAMA TENGAH -->
-        <div
-          id="mainCenterCard"
-          class="pop-in w-full bg-white rounded-[2rem] shadow-xl border-4 border-sky-200 px-5 py-7 sm:px-8 sm:py-9 min-h-[320px] sm:min-h-[360px] flex flex-col items-center justify-center text-center transition-colors duration-300"
-        >
-
-          <!-- ============================================================= -->
-          <!-- TAMPILAN A: ACAK NAMA SISWA & PENGUMUMAN SISWA MAJU           -->
-          <!-- ============================================================= -->
-          <div id="shuffleStageView" class="w-full flex flex-col items-center justify-center gap-5">
-            <span id="shuffleStatusBadge" class="px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs sm:text-sm font-bold border border-amber-300">
-              Mengacak Nama Siswa yang Maju...
-            </span>
-
-            <div
-              id="rollingNameBox"
-              class="rolling-active w-full max-w-md bg-gradient-to-b from-sky-50 to-amber-50 border-4 border-amber-300 rounded-3xl px-6 py-6 shadow-inner"
-            >
-              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
-                Siswa Maju (Kuota 6 Kalimat)
-              </div>
-              <div
-                id="rollingNameDisplay"
-                class="font-display text-4xl sm:text-5xl font-bold text-sky-900 break-words"
-              >
-                ...
-              </div>
-            </div>
-
-            <p id="shuffleInstructionText" class="text-sm sm:text-base font-medium text-slate-600 max-w-md">
-              Siap-siap! Nama sedang diacak...
-            </p>
-
-            <div id="shuffleActionButtons" class="hidden flex flex-wrap items-center justify-center gap-3">
-              <button
-                id="btnStartWordsNow"
-                type="button"
-                class="btn-tactile inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-display text-lg font-bold shadow-md border-b-4 border-sky-700 cursor-pointer"
-              >
-                Mulai Latihan
-              </button>
-
-              <button
-                id="btnReshuffleStudent"
-                type="button"
-                class="btn-tactile inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold border border-slate-300 cursor-pointer"
-              >
-                Acak Ulang
-              </button>
-            </div>
-          </div>
-
-          <!-- ============================================================= -->
-          <!-- TAMPILAN B: MODE 1 TAHAP 1 — KATA PER KATA (AUDIO 2X)         -->
-          <!-- ============================================================= -->
-          <div id="wordStageView" class="hidden w-full flex flex-col items-center justify-center gap-4">
-            <div class="flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm font-semibold text-sky-700 bg-sky-50 px-3.5 py-1 rounded-full border border-sky-200">
-              <span id="wordPositionBadge">Kata 1 dari 5</span>
-              <span>•</span>
-              <span id="repeatCounterBadge">Putaran Audio: 1 / 2</span>
-            </div>
-
-            <div
-              id="speakerIconBox"
-              class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center border-2 border-sky-300 transition-colors"
-              aria-label="Indikator pemutaran audio kata"
-            >
-              <svg class="w-9 h-9 sm:w-11 sm:h-11" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-              </svg>
-            </div>
-
-            <div
-              id="currentWordText"
-              class="font-display text-[58px] sm:text-[76px] leading-none font-bold text-slate-800 tracking-wide select-none break-words my-1"
-            >
-              Saya
-            </div>
-
-            <p id="audioStatusText" class="text-xs sm:text-sm font-medium text-slate-500 min-h-[20px]">
-              Memutar audio/saya.mp3 (1/2)...
-            </p>
-
-            <button
-              id="btnReplayWord"
-              type="button"
-              class="btn-tactile inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white text-xs sm:text-sm font-bold shadow-md cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-              </svg>
-              Putar Ulang Kata
-            </button>
-          </div>
-
-          <!-- ============================================================= -->
-          <!-- TAMPILAN C: MODE 1 TAHAP 2 — MEMBACA KALIMAT UTUH             -->
-          <!-- ============================================================= -->
-          <div id="sentenceStageView" class="hidden w-full flex flex-col items-center justify-center gap-4">
-            <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-bold border border-emerald-300">
-              Giliran <span id="sentenceStudentName" class="underline mx-1">Siswa</span> Membaca Kalimat Utuh!
-            </span>
-
-            <div
-              id="fullSentenceText"
-              class="font-display text-3xl sm:text-5xl font-bold text-slate-800 leading-snug max-w-2xl my-1"
-            >
-              Saya suka membaca buku cerita.
-            </div>
-
-            <!-- Tombol Audio Kalimat Manual: "Dengarkan Kalimat Lagi" -->
-            <div class="flex flex-col items-center gap-1.5 mt-1">
-              <button
-                id="btnListenSentenceAgain"
-                type="button"
-                class="btn-tactile inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs sm:text-sm font-bold shadow-md border-b-4 border-indigo-700 cursor-pointer"
-              >
-                <svg id="sentenceSpeakerSvg" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-                </svg>
-                <span>Dengarkan Kalimat Lagi</span>
-              </button>
-              <span id="sentenceAudioStatusText" class="text-[11px] sm:text-xs font-medium text-slate-500 min-h-[18px]">
-                Klik tombol di atas jika siswa perlu mendengar contoh kalimat.
-              </span>
-            </div>
-          </div>
-
-          <!-- ============================================================= -->
-          <!-- TAMPILAN D: MODE 2 — MENYUSUN KALIMAT ACAK (SENTENCE SCRAMBLE)-->
-          <!-- ============================================================= -->
-          <div id="scrambleStageView" class="hidden w-full flex flex-col items-center justify-center gap-4">
-            <div class="flex flex-wrap items-center justify-center gap-2">
-              <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-violet-100 text-violet-800 text-xs sm:text-sm font-bold border border-violet-300">
-                Susun Kata Menjadi Kalimat — <span id="scrambleStudentName" class="underline ml-1">Siswa</span>
-              </span>
-            </div>
-
-            <!-- Area Jawaban (Slot Susunan Kalimat Siswa) -->
-            <div class="w-full">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                Susunan Kalimatmu (Klik kata di bawah untuk menyusun, klik kata di sini untuk melepas):
-              </div>
-              <div
-                id="scrambleAnswerZone"
-                class="w-full min-h-[76px] rounded-2xl bg-sky-50/90 border-2 border-dashed border-sky-400 p-3 flex flex-wrap items-center justify-center gap-2 transition-colors"
-              >
-                <span class="text-xs sm:text-sm text-slate-400 italic">Klik kartu kata acak di bawah...</span>
-              </div>
-            </div>
-
-            <!-- Area Bank Kata Acak -->
-            <div class="w-full">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                Pilihan Kata Acak (Berbunyi saat diklik):
-              </div>
-              <div
-                id="scrambleBankZone"
-                class="w-full min-h-[68px] rounded-2xl bg-amber-50/70 border-2 border-amber-200 p-3 flex flex-wrap items-center justify-center gap-2.5"
-              ></div>
-            </div>
-
-            <!-- Umpan Balik Pemeriksaan Susunan -->
-            <div
-              id="scrambleFeedbackBanner"
-              class="hidden w-full rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold border"
-            ></div>
-
-            <!-- Tombol Aksi Mode Menyusun Kalimat -->
-            <div class="flex flex-wrap items-center justify-center gap-2.5 mt-1">
-              <button
-                id="btnCheckScramble"
-                type="button"
-                class="btn-tactile inline-flex items-center gap-1.5 px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow-md border-b-4 border-emerald-700 cursor-pointer"
-              >
-                Periksa Jawaban
-              </button>
-
-              <button
-                id="btnResetScramble"
-                type="button"
-                class="btn-tactile inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold border border-slate-300 cursor-pointer"
-              >
-                Reset Susunan
-              </button>
-
-              <button
-                id="btnListenSentenceScramble"
-                type="button"
-                class="btn-tactile inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs sm:text-sm font-bold shadow-md border-b-4 border-indigo-700 cursor-pointer"
-              >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-                </svg>
-                Dengarkan Kalimat Lagi
-              </button>
-            </div>
-
-            <span id="scrambleAudioStatusText" class="text-[11px] text-slate-500 min-h-[16px]"></span>
-          </div>
-
-          <!-- ============================================================= -->
-          <!-- TAMPILAN E: REKAP GILIRAN 6 KALIMAT SISWA SELESAI             -->
-          <!-- ============================================================= -->
-          <div id="studentTurnSummaryView" class="hidden w-full flex flex-col items-center justify-center gap-4">
-            <span class="px-4 py-1 rounded-full bg-amber-100 text-amber-800 text-xs sm:text-sm font-bold border border-amber-300">
-              Kuota 6 Kalimat Selesai!
-            </span>
-
-            <h3 class="font-display text-2xl sm:text-4xl font-bold text-sky-900">
-              Giliran <span id="turnSummaryStudentName" class="text-emerald-600">Siswa</span> Selesai!
-            </h3>
-
-            <!-- Kategori Akhir Siswa pada Giliran Ini -->
-            <div id="turnSummaryCategoryBadge" class="px-4 py-1.5 rounded-2xl bg-emerald-100 text-emerald-800 font-display text-base sm:text-lg font-bold border border-emerald-300">
-              Masuk Daftar: Lancar (+450 Poin)
-            </div>
-
-            <!-- Rincian 6 Kalimat -->
-            <div class="grid grid-cols-3 gap-2.5 w-full max-w-md mt-1">
-              <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-2.5">
-                <div class="text-[11px] font-bold text-emerald-700">Lancar</div>
-                <div id="turnCountLancar" class="font-display text-2xl font-bold text-emerald-600">0</div>
-              </div>
-              <div class="bg-amber-50 border border-amber-200 rounded-2xl p-2.5">
-                <div class="text-[11px] font-bold text-amber-700">Kurang</div>
-                <div id="turnCountKurang" class="font-display text-2xl font-bold text-amber-600">0</div>
-              </div>
-              <div class="bg-rose-50 border border-rose-200 rounded-2xl p-2.5">
-                <div class="text-[11px] font-bold text-rose-700">Tidak</div>
-                <div id="turnCountTidak" class="font-display text-2xl font-bold text-rose-600">0</div>
-              </div>
-            </div>
-
-            <p id="turnRemainingStudentsText" class="text-xs sm:text-sm text-slate-600">
-              Sisa siswa yang belum maju: 0 siswa
-            </p>
-
-            <!-- Tombol Lanjut ke Siswa Berikutnya atau Akhiri Kelas -->
-            <div class="flex flex-wrap items-center justify-center gap-3 mt-2">
-              <button
-                id="btnNextStudentTurn"
-                type="button"
-                class="btn-tactile inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-display text-lg font-bold shadow-md border-b-4 border-sky-700 cursor-pointer"
-              >
-                Acak Siswa Berikutnya
-              </button>
-
-              <button
-                id="btnFinishClassNow"
-                type="button"
-                class="btn-tactile inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-display text-base sm:text-lg font-bold shadow-md border-b-4 border-emerald-700 cursor-pointer"
-              >
-                Selesai &amp; Lihat Rekap Akhir
-              </button>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- ================================================================= -->
-        <!-- TAHAP 3: PANEL PENILAIAN MANUAL OLEH GURU                         -->
-        <!-- ================================================================= -->
-        <div
-          id="teacherGradingPanel"
-          class="w-full bg-white/95 rounded-3xl p-4 sm:p-5 shadow-lg border-2 border-sky-200"
-        >
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <p class="text-xs sm:text-sm font-bold text-slate-700 uppercase tracking-wide">
-              Penilaian Manual Guru
-            </p>
-            <span id="gradingHint" class="text-xs font-medium text-slate-500">
-              Menunggu giliran membaca kalimat utuh...
-            </span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <!-- Tombol Lancar (+100) -->
-            <button
-              id="btnGradeLancar"
-              type="button"
-              disabled
-              class="btn-tactile flex items-center justify-between sm:justify-center sm:flex-col gap-1 px-4 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold shadow-md border-b-4 border-emerald-700 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              <span class="font-display text-lg sm:text-xl">Lancar</span>
-              <span class="text-xs bg-white/25 px-2.5 py-0.5 rounded-full">+100 Poin</span>
-            </button>
-
-            <!-- Tombol Kurang Lancar (+50) -->
-            <button
-              id="btnGradeKurang"
-              type="button"
-              disabled
-              class="btn-tactile flex items-center justify-between sm:justify-center sm:flex-col gap-1 px-4 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold shadow-md border-b-4 border-amber-600 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              <span class="font-display text-lg sm:text-xl">Kurang Lancar</span>
-              <span class="text-xs bg-black/10 px-2.5 py-0.5 rounded-full">+50 Poin</span>
-            </button>
-
-            <!-- Tombol Tidak Lancar (+10) -->
-            <button
-              id="btnGradeTidak"
-              type="button"
-              disabled
-              class="btn-tactile flex items-center justify-between sm:justify-center sm:flex-col gap-1 px-4 py-3.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold shadow-md border-b-4 border-rose-700 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              <span class="font-display text-lg sm:text-xl">Tidak Lancar</span>
-              <span class="text-xs bg-white/25 px-2.5 py-0.5 rounded-full">+10 Poin</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- ================================================================= -->
-      <!-- PANEL KANAN: DAFTAR "TIDAK LANCAR" & "KURANG LANCAR"              -->
-      <!-- ================================================================= -->
-      <aside class="order-3 lg:col-span-3 flex flex-col gap-4">
-        <!-- Daftar Tidak Lancar -->
-        <div class="bg-white/95 rounded-3xl p-4 shadow-lg border-2 border-rose-300">
-          <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b-2 border-rose-100">
-            <div class="flex items-center gap-2">
-              <span class="w-3.5 h-3.5 rounded-full bg-rose-500 shrink-0"></span>
-              <h3 class="font-display text-base sm:text-lg font-bold text-rose-800">
-                Tidak Lancar
-              </h3>
-            </div>
-            <span id="rightTidakBadge" class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">
-              0 siswa
-            </span>
-          </div>
-
-          <div id="rightTidakList" class="space-y-2.5 max-h-[280px] lg:max-h-[340px] overflow-y-auto pr-1">
-            <p class="text-xs text-slate-400 italic text-center py-6">
-              Belum ada siswa di daftar Tidak Lancar.
-            </p>
-          </div>
-        </div>
-
-        <!-- Ringkasan Kurang Lancar -->
-        <div class="bg-white/95 rounded-3xl p-4 shadow-md border-2 border-amber-300">
-          <div class="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-amber-100">
-            <div class="flex items-center gap-2">
-              <span class="w-3 h-3 rounded-full bg-amber-400 shrink-0"></span>
-              <h4 class="font-display text-sm sm:text-base font-bold text-amber-800">
-                Kurang Lancar
-              </h4>
-            </div>
-            <span id="rightKurangBadge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
-              0
-            </span>
-          </div>
-
-          <div id="rightKurangList" class="space-y-2 max-h-[180px] overflow-y-auto pr-1">
-            <p class="text-xs text-slate-400 italic text-center py-3">
-              Belum ada catatan Kurang Lancar.
-            </p>
-          </div>
-        </div>
-      </aside>
-
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- LAYAR 3: LAYAR AKHIR & REKAP LENGKAP                                -->
-    <!-- =================================================================== -->
-    <section
-      id="endScreenSection"
-      class="hidden pop-in w-full max-w-5xl mx-auto bg-white rounded-[2rem] shadow-xl border-4 border-amber-300 p-6 sm:p-10 text-center"
-    >
-      <div class="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-amber-100 text-amber-500 mb-3 shadow-inner">
-        <svg class="w-10 h-10 sm:w-12 sm:h-12" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
-        </svg>
-      </div>
-
-      <h2 class="font-display text-3xl sm:text-4xl font-bold text-sky-900">
-        Rekap Akhir Kelas BIPA Kids!
-      </h2>
-      <p id="finalModeSummaryText" class="text-xs sm:text-sm text-slate-600 mt-1">
-        Hasil latihan membaca &amp; menyusun kalimat (6 kalimat per siswa)
+    <!-- Setup Screen -->
+    <section id="setupScreen" class="setup-card">
+      <h1 class="setup-title display-font">Pengaturan Kelas &amp; Siswa</h1>
+      <p class="setup-desc">
+        Masukkan nama siswa (satu nama per baris atau dipisah koma). Setiap siswa yang maju akan mengerjakan
+        <strong>6 kalimat</strong> secara bergiliran. Audio kata diputar <strong>2 kali</strong> tanpa TTS, dan tersedia
+        tombol <strong>Dengarkan Kalimat Lagi</strong>.
       </p>
 
-      <!-- Total Skor Akhir -->
-      <div class="mt-5 bg-gradient-to-r from-amber-50 via-yellow-50 to-amber-50 border-2 border-amber-300 rounded-3xl p-5 max-w-md mx-auto">
-        <div class="text-xs font-bold uppercase tracking-wider text-amber-700">
-          Total Skor Akhir Kelas
+      <label for="studentNamesInput" class="form-label">Daftar Nama Siswa</label>
+      <textarea
+        id="studentNamesInput"
+        class="name-input"
+        placeholder="Contoh:&#10;Alya&#10;Raka&#10;Nadia&#10;Bagas"
+      ></textarea>
+
+      <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+        <button type="button" class="btn btn-secondary btn-sm" id="btnFillSample">Isi Contoh Nama Siswa</button>
+        <span style="font-size: 13px; color: #64748b;" id="studentCountText">0 siswa terdeteksi</span>
+      </div>
+
+      <div class="preview-chips" id="namePreviewChips"></div>
+
+      <div class="setup-options">
+        <div class="option-box">
+          <label for="gameModeSelect" class="form-label">Mode Permainan</label>
+          <select id="gameModeSelect">
+            <option value="read">Membaca Kalimat (Kata 2x → Kalimat Utuh)</option>
+            <option value="arrange">Menyusun Kalimat Acak</option>
+          </select>
         </div>
-        <div id="finalTotalScore" class="font-display text-5xl sm:text-6xl font-bold text-amber-600 mt-1">
-          0
-        </div>
-        <div id="finalMaxScoreText" class="text-xs font-medium text-slate-500 mt-1">
-          dari 6 kalimat dikerjakan
+
+        <div class="option-box">
+          <label for="sentenceOrderSelect" class="form-label">Urutan Kalimat</label>
+          <select id="sentenceOrderSelect">
+            <option value="sequential">Berurutan (1 → 11)</option>
+            <option value="random">Acak</option>
+          </select>
         </div>
       </div>
 
-      <!-- 3 Kolom Rekap Siswa Per Kategori -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-7 text-left">
-        <div class="bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-4">
-          <div class="flex items-center justify-between mb-2">
-            <span class="font-display text-base font-bold text-emerald-800">Lancar</span>
-            <span id="finalCountLancar" class="px-2.5 py-0.5 rounded-full bg-emerald-500 text-white text-xs font-bold">0</span>
-          </div>
-          <div id="finalListLancar" class="space-y-1.5 text-xs text-slate-700 max-h-52 overflow-y-auto"></div>
-        </div>
+      <div class="error-text" id="setupError"></div>
 
-        <div class="bg-amber-50/70 border-2 border-amber-200 rounded-2xl p-4">
-          <div class="flex items-center justify-between mb-2">
-            <span class="font-display text-base font-bold text-amber-800">Kurang Lancar</span>
-            <span id="finalCountKurang" class="px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-xs font-bold">0</span>
-          </div>
-          <div id="finalListKurang" class="space-y-1.5 text-xs text-slate-700 max-h-52 overflow-y-auto"></div>
-        </div>
-
-        <div class="bg-rose-50/70 border-2 border-rose-200 rounded-2xl p-4">
-          <div class="flex items-center justify-between mb-2">
-            <span class="font-display text-base font-bold text-rose-800">Tidak Lancar</span>
-            <span id="finalCountTidak" class="px-2.5 py-0.5 rounded-full bg-rose-500 text-white text-xs font-bold">0</span>
-          </div>
-          <div id="finalListTidak" class="space-y-1.5 text-xs text-slate-700 max-h-52 overflow-y-auto"></div>
-        </div>
-      </div>
-
-      <!-- Tombol Main Lagi -->
-      <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
-        <button
-          id="btnPlayAgainSameStudents"
-          type="button"
-          class="btn-tactile inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-display text-xl font-bold shadow-lg border-b-4 border-sky-700 cursor-pointer"
-        >
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          Main Lagi
-        </button>
-
-        <button
-          id="btnEditStudentsAfterEnd"
-          type="button"
-          class="btn-tactile inline-flex items-center justify-center gap-2 px-5 py-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm sm:text-base border border-slate-300 cursor-pointer"
-        >
-          Ubah Mode / Daftar Siswa
-        </button>
+      <div style="margin-top: 12px; display: flex; justify-content: flex-end;">
+        <button type="button" class="btn btn-primary" id="btnStartSession">Mulai &amp; Acak Siswa →</button>
       </div>
     </section>
 
-  </main>
+    <!-- Main Game Arena -->
+    <section id="arenaScreen" class="arena-grid hidden">
+      <!-- Left Panel: Lancar -->
+      <aside class="side-panel left-panel">
+        <div class="panel-header">
+          <span class="panel-title">Lancar</span>
+          <span class="count-badge" id="lancarCount">0</span>
+        </div>
+        <ul class="student-list" id="lancarList">
+          <li class="empty-note">Belum ada siswa di kolom Lancar.</li>
+        </ul>
+      </aside>
 
-  <!-- Kaki Halaman -->
-  <footer class="relative z-10 w-full max-w-7xl mx-auto px-4 pb-4 text-center">
-    <p class="text-[11px] sm:text-xs text-sky-900/70 bg-white/70 inline-block px-4 py-1 rounded-full">
-      Aset audio format murni <code class="font-semibold">audio/&lt;kata&gt;.mp3</code> &amp; <code class="font-semibold">audio/kalimat-1.mp3</code> s.d. <code class="font-semibold">kalimat-11.mp3</code>.
-    </p>
-  </footer>
+      <!-- Center Panel: Stage -->
+      <main class="stage-card" id="centerStage"></main>
+
+      <!-- Right Panel: Tidak Lancar & Kurang Lancar -->
+      <aside class="side-panel right-panel">
+        <div class="panel-header">
+          <span class="panel-title">Tidak Lancar</span>
+          <span class="count-badge" id="rightPanelCount">0</span>
+        </div>
+        <ul class="student-list" id="rightList">
+          <li class="empty-note">Belum ada siswa di kolom ini.</li>
+        </ul>
+      </aside>
+    </section>
+  </div>
 
   <script>
-    /**
-     * =========================================================================
-     * 1. DATA 11 KALIMAT PEMBELAJARAN BIPA KIDS
-     * =========================================================================
-     */
-    const BASE_SENTENCES = [
-      // Topik 1 (Hobi)
-      {
-        id: 1,
-        topic: "Hobi",
-        fullText: "Saya suka membaca buku cerita.",
-        words: ["Saya", "suka", "membaca", "buku", "cerita"]
-      },
-      {
-        id: 2,
-        topic: "Hobi",
-        fullText: "Adik bermain bola di taman.",
-        words: ["Adik", "bermain", "bola", "di", "taman"]
-      },
-      {
-        id: 3,
-        topic: "Hobi",
-        fullText: "Kakak hobi menggambar dan mewarnai.",
-        words: ["Kakak", "hobi", "menggambar", "dan", "mewarnai"]
-      },
-      {
-        id: 4,
-        topic: "Hobi",
-        fullText: "Kami suka berenang setiap minggu.",
-        words: ["Kami", "suka", "berenang", "setiap", "minggu"]
-      },
-      {
-        id: 5,
-        topic: "Hobi",
-        fullText: "Rina suka menyanyi dan menari.",
-        words: ["Rina", "suka", "menyanyi", "dan", "menari"]
-      },
-      // Topik 2 (Kegiatan Sehari-hari & Jam)
-      {
-        id: 6,
-        topic: "Kegiatan Sehari-hari & Jam",
-        fullText: "Saya bangun tidur jam enam pagi.",
-        words: ["Saya", "bangun", "tidur", "jam", "enam", "pagi"]
-      },
-      {
-        id: 7,
-        topic: "Kegiatan Sehari-hari & Jam",
-        fullText: "Budi pergi ke sekolah jam tujuh.",
-        words: ["Budi", "pergi", "ke", "sekolah", "jam", "tujuh"]
-      },
-      {
-        id: 8,
-        topic: "Kegiatan Sehari-hari & Jam",
-        fullText: "Kami makan siang jam dua belas.",
-        words: ["Kami", "makan", "siang", "jam", "dua", "belas"]
-      },
-      {
-        id: 9,
-        topic: "Kegiatan Sehari-hari & Jam",
-        fullText: "Siti belajar membaca jam empat sore.",
-        words: ["Siti", "belajar", "membaca", "jam", "empat", "sore"]
-      },
-      {
-        id: 10,
-        topic: "Kegiatan Sehari-hari & Jam",
-        fullText: "Saya tidur malam jam sembilan.",
-        words: ["Saya", "tidur", "malam", "jam", "sembilan"]
-      },
-      {
-        id: 11,
-        topic: "Kegiatan Sehari-hari & Jam",
-        fullText: "Budi pulang sekolah jam tiga.",
-        words: ["Budi", "pulang", "sekolah", "jam", "tiga"]
-      }
-    ];
+    (function () {
+      "use strict";
 
-    const SAMPLE_STUDENTS = [
-      "Alya",
-      "Kenji",
-      "Sofia",
-      "Liam",
-      "Hana",
-      "Mateo"
-    ];
+      const AUDIO_BASE_PATH = "reading/audio/";
+      const SENTENCES_PER_STUDENT = 6;
 
-    const SCORE_CONFIG = {
-      lancar: { label: "Lancar", points: 100 },
-      kurang: { label: "Kurang Lancar", points: 50 },
-      tidak: { label: "Tidak Lancar", points: 10 }
-    };
+      const SENTENCE_BANK = [
+        { id: 1, topic: "Hobi", text: "Saya suka membaca buku cerita.", words: ["Saya", "suka", "membaca", "buku", "cerita"] },
+        { id: 2, topic: "Hobi", text: "Adik bermain bola di taman.", words: ["Adik", "bermain", "bola", "di", "taman"] },
+        { id: 3, topic: "Hobi", text: "Kakak hobi menggambar dan mewarnai.", words: ["Kakak", "hobi", "menggambar", "dan", "mewarnai"] },
+        { id: 4, topic: "Hobi", text: "Kami suka berenang setiap minggu.", words: ["Kami", "suka", "berenang", "setiap", "minggu"] },
+        { id: 5, topic: "Hobi", text: "Rina suka menyanyi dan menari.", words: ["Rina", "suka", "menyanyi", "dan", "menari"] },
+        { id: 6, topic: "Kegiatan Sehari-hari & Jam", text: "Saya bangun tidur jam enam pagi.", words: ["Saya", "bangun", "tidur", "jam", "enam", "pagi"] },
+        { id: 7, topic: "Kegiatan Sehari-hari & Jam", text: "Budi pergi ke sekolah jam tujuh.", words: ["Budi", "pergi", "ke", "sekolah", "jam", "tujuh"] },
+        { id: 8, topic: "Kegiatan Sehari-hari & Jam", text: "Kami makan siang jam dua belas.", words: ["Kami", "makan", "siang", "jam", "dua", "belas"] },
+        { id: 9, topic: "Kegiatan Sehari-hari & Jam", text: "Siti belajar membaca jam empat sore.", words: ["Siti", "belajar", "membaca", "jam", "empat", "sore"] },
+        { id: 10, topic: "Kegiatan Sehari-hari & Jam", text: "Saya tidur malam jam sembilan.", words: ["Saya", "tidur", "malam", "jam", "sembilan"] },
+        { id: 11, topic: "Kegiatan Sehari-hari & Jam", text: "Budi pulang sekolah jam tiga.", words: ["Budi", "pulang", "sekolah", "jam", "tiga"] }
+      ];
 
-    // Kuota wajib: 6 kalimat per giliran siswa
-    const SENTENCES_PER_STUDENT = 6;
+      const GRADE_POINTS = {
+        lancar: 100,
+        kurang: 50,
+        tidak: 10
+      };
 
-    // Konfigurasi durasi & jeda audio
-    const SHUFFLE_DURATION_MS = 1900;
-    const AUTO_START_TURN_DELAY_MS = 1600;
-    const BETWEEN_REPEAT_DELAY_MS = 1000;
-    const BETWEEN_WORD_DELAY_MS = 1300;
-    const FALLBACK_BEAT_DURATION_MS = 650;
-    const AFTER_GRADE_DELAY_MS = 600;
+      const SAMPLE_NAMES = ["Alya", "Raka", "Nadia", "Bagas", "Tari", "Dimas"];
 
-    /**
-     * =========================================================================
-     * 2. STATE APLIKASI & MANAJEMEN SESI KETAT
-     * =========================================================================
-     */
-    const state = {
-      gameMode: "reading", // "reading" | "scramble"
-      sentenceOrder: "random", // "random" | "sequential"
-      isSoloMode: false,
-      allStudents: [],
-      remainingStudentPool: [],
-      completedStudentsCount: 0,
-      currentStudent: "",
-      turnSentences: [], // Maksimal 6 kalimat untuk giliran siswa aktif
-      sentenceIndex: 0,  // 0..5
-      wordIndex: 0,
-      stage: "setup",    // "setup" | "shuffle" | "word" | "sentence" | "scramble" | "turn_summary" | "finished"
-      totalClassScore: 0,
-      totalSentencesPlayed: 0,
-      // Statistik khusus untuk 6 kalimat siswa aktif saat ini
-      currentTurnStats: {
-        points: 0,
-        lancar: 0,
-        kurang: 0,
-        tidak: 0
-      },
-      // Rekap siswa per kategori di panel Kiri & Kanan
-      studentCategoryRecords: {
-        lancar: [],
-        kurang: [],
-        tidak: []
-      },
-      // State khusus mode menyusun kalimat acak (scramble)
-      scrambleTiles: [],      // [{ uid, word, placed }]
-      scrambleSelectedIds: [], // [uid, ...]
-      isTransitioning: false,
-      sessionToken: 0
-    };
+      const state = {
+        students: [],
+        activeStudentIdx: null,
+        usedStudentIndices: new Set(),
+        mode: "read",
+        sentenceOrder: "sequential",
+        sentenceCursor: 0,
+        turnSentences: [],
+        turnIndex: 0,
+        turnScores: [],
+        phase: "setup", // setup | shuffling | word-intro | sentence-read | arrange-play | turn-summary | final-summary
+        wordIndex: 0,
+        repeatCount: 0,
+        placedTiles: [],
+        arrangeChecked: false,
+        arrangeCorrect: false,
+        audioStatusText: "Siap memutar audio",
+        isPlayingAudio: false,
+        rollDisplay: ""
+      };
 
-    // Referensi elemen DOM
-    const dom = {
-      btnBackToSetup: document.getElementById("btnBackToSetup"),
-      scoreDisplay: document.getElementById("scoreDisplay"),
-      scoreToast: document.getElementById("scoreToast"),
+      // Audio & Timer Management (Strict cleanup, zero TTS fallback)
+      let activeToken = 0;
+      let activeAudioEl = null;
+      let activeTimers = [];
+      let rollIntervalId = null;
 
-      // Setup Screen
-      setupScreen: document.getElementById("setupScreen"),
-      studentNamesInput: document.getElementById("studentNamesInput"),
-      btnFillSampleNames: document.getElementById("btnFillSampleNames"),
-      btnClearNames: document.getElementById("btnClearNames"),
-      previewStudentCount: document.getElementById("previewStudentCount"),
-      previewStudentChips: document.getElementById("previewStudentChips"),
-      btnStartGame: document.getElementById("btnStartGame"),
-
-      // Main 3-Column Game Layout
-      mainGameLayout: document.getElementById("mainGameLayout"),
-      sentenceCounterText: document.getElementById("sentenceCounterText"),
-      modeBadge: document.getElementById("modeBadge"),
-      topicBadge: document.getElementById("topicBadge"),
-      progressBarFill: document.getElementById("progressBarFill"),
-      activeStudentPill: document.getElementById("activeStudentPill"),
-      studentTurnScorePill: document.getElementById("studentTurnScorePill"),
-      stageLabelText: document.getElementById("stageLabelText"),
-      mainCenterCard: document.getElementById("mainCenterCard"),
-
-      // Shuffle Stage
-      shuffleStageView: document.getElementById("shuffleStageView"),
-      shuffleStatusBadge: document.getElementById("shuffleStatusBadge"),
-      rollingNameBox: document.getElementById("rollingNameBox"),
-      rollingNameDisplay: document.getElementById("rollingNameDisplay"),
-      shuffleInstructionText: document.getElementById("shuffleInstructionText"),
-      shuffleActionButtons: document.getElementById("shuffleActionButtons"),
-      btnStartWordsNow: document.getElementById("btnStartWordsNow"),
-      btnReshuffleStudent: document.getElementById("btnReshuffleStudent"),
-
-      // Mode 1: Word Stage
-      wordStageView: document.getElementById("wordStageView"),
-      wordPositionBadge: document.getElementById("wordPositionBadge"),
-      repeatCounterBadge: document.getElementById("repeatCounterBadge"),
-      speakerIconBox: document.getElementById("speakerIconBox"),
-      currentWordText: document.getElementById("currentWordText"),
-      audioStatusText: document.getElementById("audioStatusText"),
-      btnReplayWord: document.getElementById("btnReplayWord"),
-
-      // Mode 1: Full Sentence Stage
-      sentenceStageView: document.getElementById("sentenceStageView"),
-      sentenceStudentName: document.getElementById("sentenceStudentName"),
-      fullSentenceText: document.getElementById("fullSentenceText"),
-      btnListenSentenceAgain: document.getElementById("btnListenSentenceAgain"),
-      sentenceSpeakerSvg: document.getElementById("sentenceSpeakerSvg"),
-      sentenceAudioStatusText: document.getElementById("sentenceAudioStatusText"),
-
-      // Mode 2: Scramble Stage
-      scrambleStageView: document.getElementById("scrambleStageView"),
-      scrambleStudentName: document.getElementById("scrambleStudentName"),
-      scrambleAnswerZone: document.getElementById("scrambleAnswerZone"),
-      scrambleBankZone: document.getElementById("scrambleBankZone"),
-      scrambleFeedbackBanner: document.getElementById("scrambleFeedbackBanner"),
-      btnCheckScramble: document.getElementById("btnCheckScramble"),
-      btnResetScramble: document.getElementById("btnResetScramble"),
-      btnListenSentenceScramble: document.getElementById("btnListenSentenceScramble"),
-      scrambleAudioStatusText: document.getElementById("scrambleAudioStatusText"),
-
-      // Student 6-Sentence Turn Summary View
-      studentTurnSummaryView: document.getElementById("studentTurnSummaryView"),
-      turnSummaryStudentName: document.getElementById("turnSummaryStudentName"),
-      turnSummaryCategoryBadge: document.getElementById("turnSummaryCategoryBadge"),
-      turnCountLancar: document.getElementById("turnCountLancar"),
-      turnCountKurang: document.getElementById("turnCountKurang"),
-      turnCountTidak: document.getElementById("turnCountTidak"),
-      turnRemainingStudentsText: document.getElementById("turnRemainingStudentsText"),
-      btnNextStudentTurn: document.getElementById("btnNextStudentTurn"),
-      btnFinishClassNow: document.getElementById("btnFinishClassNow"),
-
-      // Teacher Grading
-      teacherGradingPanel: document.getElementById("teacherGradingPanel"),
-      gradingHint: document.getElementById("gradingHint"),
-      btnGradeLancar: document.getElementById("btnGradeLancar"),
-      btnGradeKurang: document.getElementById("btnGradeKurang"),
-      btnGradeTidak: document.getElementById("btnGradeTidak"),
-
-      // Side Panels
-      leftLancarBadge: document.getElementById("leftLancarBadge"),
-      leftLancarList: document.getElementById("leftLancarList"),
-      rightTidakBadge: document.getElementById("rightTidakBadge"),
-      rightTidakList: document.getElementById("rightTidakList"),
-      rightKurangBadge: document.getElementById("rightKurangBadge"),
-      rightKurangList: document.getElementById("rightKurangList"),
-
-      // End Screen
-      endScreenSection: document.getElementById("endScreenSection"),
-      finalModeSummaryText: document.getElementById("finalModeSummaryText"),
-      finalTotalScore: document.getElementById("finalTotalScore"),
-      finalMaxScoreText: document.getElementById("finalMaxScoreText"),
-      finalCountLancar: document.getElementById("finalCountLancar"),
-      finalCountKurang: document.getElementById("finalCountKurang"),
-      finalCountTidak: document.getElementById("finalCountTidak"),
-      finalListLancar: document.getElementById("finalListLancar"),
-      finalListKurang: document.getElementById("finalListKurang"),
-      finalListTidak: document.getElementById("finalListTidak"),
-      btnPlayAgainSameStudents: document.getElementById("btnPlayAgainSameStudents"),
-      btnEditStudentsAfterEnd: document.getElementById("btnEditStudentsAfterEnd")
-    };
-
-    // Penyimpanan timer dan objek Audio aktif untuk pembersihan ketat
-    let activeTimeouts = [];
-    let activeIntervals = [];
-    let activeAudio = null;
-
-    function safeTimeout(fn, delayMs) {
-      const id = setTimeout(() => {
-        activeTimeouts = activeTimeouts.filter((t) => t !== id);
-        fn();
-      }, delayMs);
-      activeTimeouts.push(id);
-      return id;
-    }
-
-    function safeInterval(fn, intervalMs) {
-      const id = setInterval(fn, intervalMs);
-      activeIntervals.push(id);
-      return id;
-    }
-
-    /**
-     * Menghentikan seluruh audio & timer aktif seketika agar tidak ada audio nyangkut.
-     */
-    function hardStopAllMediaAndTimers() {
-      state.sessionToken += 1;
-
-      activeTimeouts.forEach((id) => clearTimeout(id));
-      activeTimeouts = [];
-
-      activeIntervals.forEach((id) => clearInterval(id));
-      activeIntervals = [];
-
-      if (activeAudio) {
-        try {
-          activeAudio.onended = null;
-          activeAudio.onerror = null;
-          activeAudio.pause();
-          activeAudio.currentTime = 0;
-          activeAudio.removeAttribute("src");
-          activeAudio.load();
-        } catch (err) {}
-        activeAudio = null;
-      }
-
-      setSpeakerPulse(false);
-      setSentenceButtonPlayingVisual(false);
-    }
-
-    function waitWithToken(ms, expectedToken) {
-      return new Promise((resolve) => {
-        if (state.sessionToken !== expectedToken) {
-          resolve(false);
-          return;
+      function clearAllTimers() {
+        while (activeTimers.length > 0) {
+          clearTimeout(activeTimers.pop());
         }
-        safeTimeout(() => {
-          resolve(state.sessionToken === expectedToken);
-        }, ms);
-      });
-    }
-
-    function setSpeakerPulse(isActive) {
-      if (isActive) {
-        dom.speakerIconBox.classList.add("speaker-active", "bg-sky-500", "text-white", "border-sky-600");
-        dom.speakerIconBox.classList.remove("bg-sky-100", "text-sky-600", "border-sky-300");
-      } else {
-        dom.speakerIconBox.classList.remove("speaker-active", "bg-sky-500", "text-white", "border-sky-600");
-        dom.speakerIconBox.classList.add("bg-sky-100", "text-sky-600", "border-sky-300");
-      }
-    }
-
-    function setSentenceButtonPlayingVisual(isPlaying) {
-      const buttons = [dom.btnListenSentenceAgain, dom.btnListenSentenceScramble];
-      buttons.forEach((btn) => {
-        if (!btn) return;
-        if (isPlaying) {
-          btn.classList.add("ring-4", "ring-indigo-300", "bg-indigo-600");
-        } else {
-          btn.classList.remove("ring-4", "ring-indigo-300", "bg-indigo-600");
+        if (rollIntervalId !== null) {
+          clearInterval(rollIntervalId);
+          rollIntervalId = null;
         }
-      });
-    }
-
-    function triggerCenterCardPop() {
-      dom.mainCenterCard.classList.remove("pop-in");
-      void dom.mainCenterCard.offsetWidth;
-      dom.mainCenterCard.classList.add("pop-in");
-    }
-
-    /**
-     * =========================================================================
-     * 3. PARSING INPUT NAMA SISWA & PRATINJAU AWAL
-     * =========================================================================
-     */
-    function parseStudentNames(rawText) {
-      return rawText
-        .split(/[\n,]+/)
-        .map((name) => name.trim())
-        .filter((name) => name.length > 0);
-    }
-
-    function updateStudentPreview() {
-      const names = parseStudentNames(dom.studentNamesInput.value);
-
-      if (names.length === 0) {
-        dom.previewStudentCount.textContent = "1 Sesi Mandiri (6 Kalimat)";
-        dom.previewStudentChips.innerHTML =
-          '<span class="text-xs text-slate-400 italic">Kosong = 1 sesi langsung (6 kalimat) tanpa acak nama...</span>';
-        return;
       }
 
-      dom.previewStudentCount.textContent = `${names.length} siswa × 6 kalimat`;
-      dom.previewStudentChips.innerHTML = names
-        .map(
-          (name, idx) =>
-            `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-sky-200 text-xs font-semibold text-sky-900 shadow-2xs">
-              <span class="text-[10px] font-bold text-sky-500">${idx + 1}.</span>${escapeHtml(name)}
-            </span>`
-        )
-        .join("");
-    }
-
-    function escapeHtml(str) {
-      const div = document.createElement("div");
-      div.textContent = str;
-      return div.innerHTML;
-    }
-
-    function shuffleArray(arr) {
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
-      return arr;
-    }
-
-    /**
-     * =========================================================================
-     * 4. PEMUTARAN AUDIO MURNI FORMAT .MP3 (KATA & KALIMAT) TANPA TTS
-     * =========================================================================
-     */
-    function getMp3PathForWord(word) {
-      const cleanWord = word
-        .toLowerCase()
-        .replace(/[^\p{L}\p{N}\s-]/gu, "")
-        .trim()
-        .replace(/\s+/g, "_");
-      return `audio/${cleanWord}.mp3`;
-    }
-
-    function getMp3PathForSentence(sentenceId) {
-      return `audio/kalimat-${sentenceId}.mp3`;
-    }
-
-    /**
-     * Memutar file audio `.mp3` apa pun (kata maupun kalimat) secara bersih.
-     */
-    function playMp3FileOnce(mp3Path, expectedToken, fallbackDurationMs = FALLBACK_BEAT_DURATION_MS) {
-      return new Promise((resolve) => {
-        if (state.sessionToken !== expectedToken) {
-          resolve({ ok: false, aborted: true });
-          return;
-        }
-
-        if (activeAudio) {
+      function stopAllAudio() {
+        activeToken += 1;
+        clearAllTimers();
+        if (activeAudioEl) {
           try {
-            activeAudio.onended = null;
-            activeAudio.onerror = null;
-            activeAudio.pause();
-            activeAudio.currentTime = 0;
-          } catch (e) {}
-          activeAudio = null;
+            activeAudioEl.pause();
+            activeAudioEl.onended = null;
+            activeAudioEl.onerror = null;
+            activeAudioEl.currentTime = 0;
+            activeAudioEl.src = "";
+          } catch (_) {
+            // Ignore cleanup errors
+          }
+          activeAudioEl = null;
+        }
+        state.isPlayingAudio = false;
+        updateSpeakerVisual();
+      }
+
+      function scheduleDelay(token, ms, fn) {
+        const id = setTimeout(() => {
+          if (token === activeToken) {
+            fn();
+          }
+        }, ms);
+        activeTimers.push(id);
+        return id;
+      }
+
+      function normalizeWordFile(word) {
+        return word.toLowerCase().replace(/[^a-z0-9]/g, "") + ".mp3";
+      }
+
+      function playSingleMp3(filename, token, onDone) {
+        if (token !== activeToken) return;
+
+        if (activeAudioEl) {
+          try {
+            activeAudioEl.pause();
+            activeAudioEl.onended = null;
+            activeAudioEl.onerror = null;
+          } catch (_) {}
+          activeAudioEl = null;
         }
 
-        const audio = new Audio();
-        audio.preload = "auto";
-        audio.src = mp3Path;
-        activeAudio = audio;
+        const audio = new Audio(AUDIO_BASE_PATH + filename);
+        activeAudioEl = audio;
+        state.isPlayingAudio = true;
+        updateSpeakerVisual();
 
-        let settled = false;
-        const finish = (result) => {
-          if (settled) return;
-          settled = true;
-          audio.onended = null;
-          audio.onerror = null;
-          if (activeAudio === audio) {
-            activeAudio = null;
+        let finished = false;
+        const finishOnce = () => {
+          if (finished || token !== activeToken) return;
+          finished = true;
+          if (activeAudioEl === audio) {
+            activeAudioEl = null;
           }
-          resolve(result);
-        };
-
-        audio.onended = () => {
-          finish({ ok: true, aborted: state.sessionToken !== expectedToken });
-        };
-
-        audio.onerror = () => {
-          safeTimeout(() => {
-            finish({ ok: false, missingFile: true, aborted: state.sessionToken !== expectedToken });
-          }, fallbackDurationMs);
-        };
-
-        safeTimeout(() => {
-          if (!settled) {
-            try {
-              audio.pause();
-            } catch (e) {}
-            finish({ ok: false, timeout: true, aborted: state.sessionToken !== expectedToken });
+          state.isPlayingAudio = false;
+          updateSpeakerVisual();
+          if (typeof onDone === "function") {
+            onDone();
           }
-        }, 8000);
+        };
+
+        audio.onended = finishOnce;
+        audio.onerror = finishOnce;
 
         const playPromise = audio.play();
-        if (playPromise !== undefined) {
+        if (playPromise && typeof playPromise.catch === "function") {
           playPromise.catch(() => {
-            safeTimeout(() => {
-              finish({ ok: false, blockedOrMissing: true, aborted: state.sessionToken !== expectedToken });
-            }, fallbackDurationMs);
+            finishOnce();
           });
         }
-      });
-    }
-
-    /**
-     * Memutar audio kalimat penuh secara manual saat guru/siswa menekan tombol
-     * "Dengarkan Kalimat Lagi" (`audio/kalimat-<id>.mp3`).
-     */
-    async function handleManualPlaySentenceAudio(statusElement) {
-      const sentenceObj = state.turnSentences[state.sentenceIndex];
-      if (!sentenceObj) return;
-
-      // Hentikan audio sebelumnya agar tidak bertabrakan, tanpa mereset layar saat ini
-      if (activeAudio) {
-        try {
-          activeAudio.onended = null;
-          activeAudio.onerror = null;
-          activeAudio.pause();
-          activeAudio.currentTime = 0;
-        } catch (e) {}
-        activeAudio = null;
       }
 
-      const token = state.sessionToken;
-      const mp3Path = getMp3PathForSentence(sentenceObj.id);
-
-      setSentenceButtonPlayingVisual(true);
-      if (statusElement) {
-        statusElement.textContent = `Memutar ${mp3Path}...`;
+      function updateSpeakerVisual() {
+        const iconEl = document.getElementById("speakerIcon");
+        const statusEl = document.getElementById("speakerStatusText");
+        if (iconEl) {
+          if (state.isPlayingAudio) {
+            iconEl.classList.add("pulse");
+          } else {
+            iconEl.classList.remove("pulse");
+          }
+        }
+        if (statusEl) {
+          statusEl.textContent = state.audioStatusText;
+        }
       }
 
-      const result = await playMp3FileOnce(mp3Path, token, 1100);
-      if (state.sessionToken !== token) return;
+      function parseNames(rawText) {
+        return rawText
+          .split(/[\n,]+/)
+          .map((s) => s.trim())
+          .filter((s) => s.length > 0);
+      }
 
-      setSentenceButtonPlayingVisual(false);
-      if (statusElement) {
-        if (result.ok) {
-          statusElement.textContent = `Selesai memutar ${mp3Path}.`;
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function buildSixSentencesForTurn() {
+        const result = [];
+        const source =
+          state.sentenceOrder === "random"
+            ? shuffleArray(SENTENCE_BANK)
+            : SENTENCE_BANK;
+
+        for (let i = 0; i < SENTENCES_PER_STUDENT; i++) {
+          const idx = (state.sentenceCursor + i) % source.length;
+          result.push(source[idx]);
+        }
+        state.sentenceCursor = (state.sentenceCursor + SENTENCES_PER_STUDENT) % source.length;
+        return result;
+      }
+
+      function buildScrambledTiles(words) {
+        let tiles = words.map((word, idx) => ({
+          id: "tile-" + idx + "-" + Math.random().toString(36).slice(2, 6),
+          word
+        }));
+        if (tiles.length > 1) {
+          let attempts = 0;
+          do {
+            tiles = shuffleArray(tiles);
+            attempts += 1;
+          } while (
+            attempts < 6 &&
+            tiles.map((t) => t.word).join(" ") === words.join(" ")
+          );
+        }
+        return tiles;
+      }
+
+      function getCurrentSentence() {
+        return state.turnSentences[state.turnIndex] || SENTENCE_BANK[0];
+      }
+
+      // Word-by-word sequence with 2x playback & clean pauses between repeats and words
+      function startWordIntroForCurrentSentence() {
+        stopAllAudio();
+        const token = activeToken;
+        state.phase = "word-intro";
+        state.wordIndex = 0;
+        state.repeatCount = 0;
+        state.audioStatusText = "Menyiapkan kata pertama...";
+        renderArena();
+        runWordRepeatCycle(token);
+      }
+
+      function runWordRepeatCycle(token) {
+        if (token !== activeToken || state.phase !== "word-intro") return;
+        const sentence = getCurrentSentence();
+        const word = sentence.words[state.wordIndex];
+        if (!word) {
+          transitionToSentenceReading(token);
+          return;
+        }
+
+        const currentAttempt = state.repeatCount + 1;
+        state.audioStatusText = `Memutar kata "${word}" (${currentAttempt}/2)`;
+        renderArena();
+
+        playSingleMp3(normalizeWordFile(word), token, () => {
+          if (token !== activeToken || state.phase !== "word-intro") return;
+
+          if (state.repeatCount === 0) {
+            state.repeatCount = 1;
+            state.audioStatusText = `Jeda sebelum putaran ke-2 ("${word}")...`;
+            updateSpeakerVisual();
+            scheduleDelay(token, 1000, () => {
+              runWordRepeatCycle(token);
+            });
+          } else {
+            // Pause between words so student can see and process before next word
+            state.audioStatusText = "Jeda antar-kata...";
+            updateSpeakerVisual();
+            scheduleDelay(token, 1300, () => {
+              if (token !== activeToken || state.phase !== "word-intro") return;
+              state.wordIndex += 1;
+              state.repeatCount = 0;
+              if (state.wordIndex < sentence.words.length) {
+                renderArena();
+                runWordRepeatCycle(token);
+              } else {
+                transitionToSentenceReading(token);
+              }
+            });
+          }
+        });
+      }
+
+      function transitionToSentenceReading(token) {
+        if (token !== activeToken) return;
+        stopAllAudio();
+        state.phase = "sentence-read";
+        state.audioStatusText = "Siap mendengarkan kalimat jika perlu";
+        renderArena();
+      }
+
+      function enterArrangeModeForCurrentSentence() {
+        stopAllAudio();
+        const sentence = getCurrentSentence();
+        state.phase = "arrange-play";
+        state.placedTiles = buildScrambledTiles(sentence.words);
+        state.arrangeChecked = false;
+        state.arrangeCorrect = false;
+        state.audioStatusText = "Klik kartu kata untuk mendengar audio & menyusun kalimat";
+        renderArena();
+      }
+
+      function playSentenceAudioAgain() {
+        const sentence = getCurrentSentence();
+        stopAllAudio();
+        const token = activeToken;
+        state.audioStatusText = `Memutar kalimat: "${sentence.text}"`;
+        updateSpeakerVisual();
+        playSingleMp3(`kalimat-${sentence.id}.mp3`, token, () => {
+          if (token === activeToken) {
+            state.audioStatusText = "Selesai memutar kalimat";
+            updateSpeakerVisual();
+          }
+        });
+      }
+
+      function handleStudentShuffle() {
+        stopAllAudio();
+        const availableIndices = state.students
+          .map((_, idx) => idx)
+          .filter((idx) => !state.usedStudentIndices.has(idx));
+
+        const pool =
+          availableIndices.length > 0
+            ? availableIndices
+            : state.students.map((_, idx) => idx);
+
+        if (availableIndices.length === 0) {
+          state.usedStudentIndices.clear();
+        }
+
+        const chosenIdx = pool[Math.floor(Math.random() * pool.length)];
+        state.activeStudentIdx = chosenIdx;
+        state.usedStudentIndices.add(chosenIdx);
+        state.turnSentences = buildSixSentencesForTurn();
+        state.turnIndex = 0;
+        state.turnScores = [];
+        state.phase = "shuffling";
+        state.rollDisplay = state.students[0] || "";
+        renderArena();
+
+        let ticks = 0;
+        const maxTicks = 16;
+        rollIntervalId = setInterval(() => {
+          ticks += 1;
+          const randomName =
+            state.students[Math.floor(Math.random() * state.students.length)];
+          state.rollDisplay = randomName;
+          const rollEl = document.getElementById("shuffleRollingText");
+          if (rollEl) {
+            rollEl.textContent = randomName;
+          }
+
+          if (ticks >= maxTicks) {
+            clearInterval(rollIntervalId);
+            rollIntervalId = null;
+            state.rollDisplay = state.students[chosenIdx];
+            if (rollEl) {
+              rollEl.textContent = state.rollDisplay;
+              rollEl.classList.add("locked");
+            }
+          }
+        }, 90);
+      }
+
+      function beginActiveStudentTurn() {
+        clearAllTimers();
+        if (state.mode === "arrange") {
+          enterArrangeModeForCurrentSentence();
         } else {
-          statusElement.textContent = `File ${mp3Path} belum ditemukan di folder audio/.`;
+          startWordIntroForCurrentSentence();
         }
       }
-    }
 
-    /**
-     * Menjalankan siklus 2x pemutaran untuk satu kata tertentu pada Mode 1.
-     */
-    async function playWordTwiceCycle(word, expectedToken) {
-      const mp3Path = getMp3PathForWord(word);
-      dom.btnReplayWord.disabled = true;
+      function applyGrade(gradeKey) {
+        stopAllAudio();
+        const points = GRADE_POINTS[gradeKey] || 0;
+        const sentence = getCurrentSentence();
+        const studentName = state.students[state.activeStudentIdx] || "Siswa";
 
-      // Putaran 1
-      if (state.sessionToken !== expectedToken) return false;
-      dom.repeatCounterBadge.textContent = "Putaran Audio: 1 / 2";
-      dom.audioStatusText.textContent = `Memutar ${mp3Path} (Putaran 1 dari 2)...`;
-      setSpeakerPulse(true);
+        state.turnScores.push({
+          sentenceId: sentence.id,
+          sentenceText: sentence.text,
+          grade: gradeKey,
+          points
+        });
 
-      const res1 = await playMp3FileOnce(mp3Path, expectedToken, FALLBACK_BEAT_DURATION_MS);
-      setSpeakerPulse(false);
-      if (res1.aborted || state.sessionToken !== expectedToken) return false;
+        const studentObj = getOrCreateStudentRecord(studentName);
+        studentObj.totalPoints += points;
+        studentObj.gradedCount += 1;
+        studentObj.history.push(gradeKey);
 
-      if (!res1.ok) {
-        dom.audioStatusText.textContent = `Ketukan visual 1/2 (${mp3Path} belum ada)`;
-      }
+        state.turnIndex += 1;
 
-      // Jeda antar-putar (~1000ms)
-      const okPause1 = await waitWithToken(BETWEEN_REPEAT_DELAY_MS, expectedToken);
-      if (!okPause1) return false;
-
-      // Putaran 2
-      dom.repeatCounterBadge.textContent = "Putaran Audio: 2 / 2";
-      dom.audioStatusText.textContent = `Memutar ${mp3Path} (Putaran 2 dari 2)...`;
-      setSpeakerPulse(true);
-
-      const res2 = await playMp3FileOnce(mp3Path, expectedToken, FALLBACK_BEAT_DURATION_MS);
-      setSpeakerPulse(false);
-      if (res2.aborted || state.sessionToken !== expectedToken) return false;
-
-      dom.btnReplayWord.disabled = false;
-      if (res2.ok) {
-        dom.audioStatusText.textContent = `Selesai 2x putaran untuk "${word}".`;
-      } else {
-        dom.audioStatusText.textContent = `Selesai ketukan visual 2x (${mp3Path} belum ada).`;
-      }
-
-      return true;
-    }
-
-    /**
-     * =========================================================================
-     * 5. MEMILIH 6 KALIMAT UNTUK GILIRAN SISWA AKTIF
-     * =========================================================================
-     */
-    function buildSixSentencesForTurn() {
-      if (state.sentenceOrder === "sequential") {
-        return BASE_SENTENCES.slice(0, SENTENCES_PER_STUDENT);
-      }
-      const shuffled = shuffleArray([...BASE_SENTENCES]);
-      return shuffled.slice(0, SENTENCES_PER_STUDENT);
-    }
-
-    function startGameFromSetup() {
-      const parsedNames = parseStudentNames(dom.studentNamesInput.value);
-      const selectedMode = document.querySelector('input[name="gameMode"]:checked')?.value || "reading";
-      const selectedOrder = document.querySelector('input[name="sentenceOrder"]:checked')?.value || "random";
-
-      hardStopAllMediaAndTimers();
-
-      state.gameMode = selectedMode;
-      state.sentenceOrder = selectedOrder;
-      state.isSoloMode = parsedNames.length === 0;
-      state.allStudents = state.isSoloMode ? ["Siswa Latihan"] : [...parsedNames];
-      state.remainingStudentPool = [...state.allStudents];
-      state.completedStudentsCount = 0;
-      state.currentStudent = "";
-      state.totalClassScore = 0;
-      state.totalSentencesPlayed = 0;
-      state.studentCategoryRecords = {
-        lancar: [],
-        kurang: [],
-        tidak: []
-      };
-      state.isTransitioning = false;
-
-      dom.scoreDisplay.textContent = "0";
-      renderSidePanels();
-
-      dom.setupScreen.classList.add("hidden");
-      dom.endScreenSection.classList.add("hidden");
-      dom.mainGameLayout.classList.remove("hidden");
-      dom.btnBackToSetup.classList.remove("hidden");
-      dom.teacherGradingPanel.classList.remove("hidden");
-
-      if (state.isSoloMode) {
-        // Tanpa nama siswa: langsung mulai 1 sesi latihan (6 kalimat)
-        prepareStudentTurn("Siswa Latihan", false);
-      } else {
-        beginShuffleStudentStage();
-      }
-    }
-
-    /**
-     * Mempersiapkan paket 6 kalimat untuk siswa yang terpilih.
-     */
-    function prepareStudentTurn(studentName, autoStartImmediately = true) {
-      state.currentStudent = studentName;
-      state.turnSentences = buildSixSentencesForTurn();
-      state.sentenceIndex = 0;
-      state.wordIndex = 0;
-      state.currentTurnStats = {
-        points: 0,
-        lancar: 0,
-        kurang: 0,
-        tidak: 0
-      };
-
-      dom.activeStudentPill.textContent = studentName;
-      dom.studentTurnScorePill.textContent = "0 poin";
-
-      if (autoStartImmediately) {
-        launchCurrentSentenceInMode();
-      }
-    }
-
-    function launchCurrentSentenceInMode() {
-      if (state.gameMode === "scramble") {
-        startSentenceScrambleStage();
-      } else {
-        startWordByWordSequence(0);
-      }
-    }
-
-    /**
-     * =========================================================================
-     * 6. TAHAP ACAK NAMA SISWA (UNTUK GILIRAN 6 KALIMAT)
-     * =========================================================================
-     */
-    function beginShuffleStudentStage() {
-      hardStopAllMediaAndTimers();
-      const token = state.sessionToken;
-
-      state.stage = "shuffle";
-      state.isTransitioning = false;
-
-      if (state.remainingStudentPool.length === 0) {
-        state.remainingStudentPool = [...state.allStudents];
-      }
-
-      hideAllCenterViews();
-      dom.shuffleStageView.classList.remove("hidden");
-      dom.teacherGradingPanel.classList.remove("hidden");
-
-      dom.mainCenterCard.className =
-        "pop-in w-full bg-white rounded-[2rem] shadow-xl border-4 border-amber-300 px-5 py-7 sm:px-8 sm:py-9 min-h-[320px] sm:min-h-[360px] flex flex-col items-center justify-center text-center transition-colors duration-300";
-
-      dom.shuffleStatusBadge.textContent = "Mengacak Nama Siswa yang Maju...";
-      dom.shuffleStatusBadge.className =
-        "px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs sm:text-sm font-bold border border-amber-300";
-      dom.rollingNameBox.classList.add("rolling-active");
-      dom.shuffleActionButtons.classList.add("hidden");
-      dom.shuffleInstructionText.textContent = "Siap-siap! Nama siswa sedang diacak...";
-      dom.activeStudentPill.textContent = "Mengacak...";
-      dom.studentTurnScorePill.textContent = "0 poin";
-
-      updateTopProgressUI();
-      setGradingButtonsEnabled(false);
-      dom.gradingHint.textContent = "Menunggu siswa terpilih...";
-      triggerCenterCardPop();
-
-      let tick = 0;
-      const rollInterval = safeInterval(() => {
-        if (state.sessionToken !== token) return;
-        const candidate = state.allStudents[tick % state.allStudents.length];
-        dom.rollingNameDisplay.textContent = candidate;
-        tick += 1;
-      }, 85);
-
-      safeTimeout(() => {
-        if (state.sessionToken !== token) return;
-        clearInterval(rollInterval);
-        activeIntervals = activeIntervals.filter((id) => id !== rollInterval);
-
-        const randomIdx = Math.floor(Math.random() * state.remainingStudentPool.length);
-        const chosenStudent = state.remainingStudentPool[randomIdx];
-        state.remainingStudentPool.splice(randomIdx, 1);
-
-        prepareStudentTurn(chosenStudent, false);
-
-        dom.rollingNameBox.classList.remove("rolling-active");
-        dom.rollingNameDisplay.textContent = chosenStudent;
-        dom.shuffleStatusBadge.textContent = "Siswa Terpilih Maju ke Depan!";
-        dom.shuffleStatusBadge.className =
-          "px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-bold border border-emerald-300";
-
-        const modeLabel = state.gameMode === "scramble" ? "menyusun 6 kalimat acak" : "membaca 6 kalimat";
-        dom.shuffleInstructionText.innerHTML = `Ayo <strong class="text-sky-800">${escapeHtml(
-          chosenStudent
-        )}</strong>, maju ke depan untuk ${modeLabel}!`;
-        dom.shuffleActionButtons.classList.remove("hidden");
-
-        safeTimeout(() => {
-          if (state.sessionToken !== token || state.stage !== "shuffle") return;
-          launchCurrentSentenceInMode();
-        }, AUTO_START_TURN_DELAY_MS);
-      }, SHUFFLE_DURATION_MS);
-    }
-
-    function hideAllCenterViews() {
-      dom.shuffleStageView.classList.add("hidden");
-      dom.wordStageView.classList.add("hidden");
-      dom.sentenceStageView.classList.add("hidden");
-      dom.scrambleStageView.classList.add("hidden");
-      dom.studentTurnSummaryView.classList.add("hidden");
-    }
-
-    /**
-     * =========================================================================
-     * 7. MODE 1: MEMBACA KALIMAT (KATA PER KATA 2X -> KALIMAT UTUH + TOMBOL AUDIO)
-     * =========================================================================
-     */
-    async function startWordByWordSequence(startIdx = 0) {
-      hardStopAllMediaAndTimers();
-      const token = state.sessionToken;
-      const sentenceObj = state.turnSentences[state.sentenceIndex];
-
-      state.stage = "word";
-      updateTopProgressUI();
-
-      hideAllCenterViews();
-      dom.wordStageView.classList.remove("hidden");
-
-      dom.mainCenterCard.className =
-        "pop-in w-full bg-white rounded-[2rem] shadow-xl border-4 border-sky-200 px-5 py-7 sm:px-8 sm:py-9 min-h-[320px] sm:min-h-[360px] flex flex-col items-center justify-center text-center transition-colors duration-300";
-
-      setGradingButtonsEnabled(false);
-      dom.gradingHint.textContent = "Menunggu pengenalan kata selesai...";
-
-      for (let i = startIdx; i < sentenceObj.words.length; i++) {
-        if (state.sessionToken !== token) return;
-
-        state.wordIndex = i;
-        const word = sentenceObj.words[i];
-
-        dom.wordPositionBadge.textContent = `Kata ${i + 1} dari ${sentenceObj.words.length}`;
-        dom.currentWordText.textContent = word;
-        triggerCenterCardPop();
-
-        const completedTwoRepeats = await playWordTwiceCycle(word, token);
-        if (!completedTwoRepeats || state.sessionToken !== token) return;
-
-        if (i + 1 < sentenceObj.words.length) {
-          dom.audioStatusText.textContent = "Bersiap ke kata berikutnya...";
-          const okBetweenWords = await waitWithToken(BETWEEN_WORD_DELAY_MS, token);
-          if (!okBetweenWords) return;
+        if (state.turnIndex < state.turnSentences.length) {
+          if (state.mode === "arrange") {
+            enterArrangeModeForCurrentSentence();
+          } else {
+            startWordIntroForCurrentSentence();
+          }
         } else {
-          const okBeforeSentence = await waitWithToken(850, token);
-          if (!okBeforeSentence) return;
+          finalizeStudentCategory(studentObj);
+          state.phase = "turn-summary";
+          renderSidePanels();
+          renderTopScore();
+          renderArena();
         }
       }
 
-      if (state.sessionToken === token) {
-        enterFullSentenceVisualStage();
-      }
-    }
+      const studentRecordsMap = new Map();
 
-    function enterFullSentenceVisualStage() {
-      hardStopAllMediaAndTimers();
-      const sentenceObj = state.turnSentences[state.sentenceIndex];
-
-      state.stage = "sentence";
-      updateTopProgressUI();
-
-      hideAllCenterViews();
-      dom.sentenceStageView.classList.remove("hidden");
-
-      dom.mainCenterCard.className =
-        "pop-in w-full bg-gradient-to-b from-white to-emerald-50/50 rounded-[2rem] shadow-xl border-4 border-emerald-400 px-5 py-7 sm:px-8 sm:py-9 min-h-[320px] sm:min-h-[360px] flex flex-col items-center justify-center text-center transition-colors duration-300";
-
-      dom.sentenceStudentName.textContent = state.currentStudent;
-      dom.fullSentenceText.textContent = sentenceObj.fullText;
-      dom.sentenceAudioStatusText.textContent = `Siap memutar audio/kalimat-${sentenceObj.id}.mp3 jika tombol ditekan.`;
-
-      setGradingButtonsEnabled(true);
-      dom.gradingHint.textContent = `Nilai bacaan ${state.currentStudent} (Kalimat ${state.sentenceIndex + 1} / ${SENTENCES_PER_STUDENT}).`;
-      triggerCenterCardPop();
-    }
-
-    /**
-     * =========================================================================
-     * 8. MODE 2: MENYUSUN KALIMAT ACAK (INTERAKTIF + AUDIO PER KATA & KALIMAT)
-     * =========================================================================
-     */
-    function startSentenceScrambleStage() {
-      hardStopAllMediaAndTimers();
-      const sentenceObj = state.turnSentences[state.sentenceIndex];
-
-      state.stage = "scramble";
-      updateTopProgressUI();
-
-      hideAllCenterViews();
-      dom.scrambleStageView.classList.remove("hidden");
-
-      dom.mainCenterCard.className =
-        "pop-in w-full bg-gradient-to-b from-white to-violet-50/40 rounded-[2rem] shadow-xl border-4 border-violet-300 px-5 py-6 sm:px-8 sm:py-8 min-h-[320px] sm:min-h-[360px] flex flex-col items-center justify-center text-center transition-colors duration-300";
-
-      dom.scrambleStudentName.textContent = state.currentStudent;
-      dom.scrambleAudioStatusText.textContent = `Klik kartu kata untuk mendengar bunyinya atau tekan "Dengarkan Kalimat Lagi" (kalimat-${sentenceObj.id}.mp3).`;
-      dom.scrambleFeedbackBanner.classList.add("hidden");
-
-      // Buat daftar kartu kata acak (diacak sampai tidak identik dengan urutan asli jika > 1 kata)
-      const indexedWords = sentenceObj.words.map((w, idx) => ({
-        uid: `tile-${idx}`,
-        word: w,
-        placed: false
-      }));
-
-      let shuffledTiles = shuffleArray([...indexedWords]);
-      if (sentenceObj.words.length > 1) {
-        const originalJoined = sentenceObj.words.join(" ");
-        let guard = 0;
-        while (shuffledTiles.map((t) => t.word).join(" ") === originalJoined && guard < 10) {
-          shuffledTiles = shuffleArray([...indexedWords]);
-          guard += 1;
+      function getOrCreateStudentRecord(name) {
+        if (!studentRecordsMap.has(name)) {
+          studentRecordsMap.set(name, {
+            name,
+            totalPoints: 0,
+            gradedCount: 0,
+            history: [],
+            category: "pending" // lancar | tidak | kurang
+          });
         }
+        return studentRecordsMap.get(name);
       }
 
-      state.scrambleTiles = shuffledTiles;
-      state.scrambleSelectedIds = [];
+      function finalizeStudentCategory(rec) {
+        const lancarCount = rec.history.filter((g) => g === "lancar").length;
+        const tidakCount = rec.history.filter((g) => g === "tidak").length;
 
-      renderScrambleZones();
-
-      // Guru dapat menilai kapan saja selama mode susun kalimat berlangsung
-      setGradingButtonsEnabled(true);
-      dom.gradingHint.textContent = `Nilai kemampuan ${state.currentStudent} menyusun kalimat (${state.sentenceIndex + 1} / ${SENTENCES_PER_STUDENT}).`;
-      triggerCenterCardPop();
-    }
-
-    function renderScrambleZones() {
-      // 1. Render Zona Jawaban (kata-kata yang sudah dipilih siswa)
-      if (state.scrambleSelectedIds.length === 0) {
-        dom.scrambleAnswerZone.innerHTML =
-          '<span class="text-xs sm:text-sm text-slate-400 italic">Klik kartu kata acak di bawah...</span>';
-      } else {
-        dom.scrambleAnswerZone.innerHTML = state.scrambleSelectedIds
-          .map((uid, posIdx) => {
-            const tile = state.scrambleTiles.find((t) => t.uid === uid);
-            if (!tile) return "";
-            return `
-              <button
-                type="button"
-                data-action="remove-tile"
-                data-uid="${tile.uid}"
-                class="btn-tactile inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-display text-lg sm:text-2xl font-bold shadow-sm border-b-4 border-sky-700 cursor-pointer"
-                title="Klik untuk mengembalikan kata ini"
-              >
-                <span class="text-xs font-sans bg-white/25 px-1.5 py-0.5 rounded-md">${posIdx + 1}</span>
-                <span>${escapeHtml(tile.word)}</span>
-              </button>`;
-          })
-          .join("");
-      }
-
-      // 2. Render Zona Bank Kata Acak (kata-kata yang belum dipilih)
-      const availableTiles = state.scrambleTiles.filter((t) => !t.placed);
-      if (availableTiles.length === 0) {
-        dom.scrambleBankZone.innerHTML =
-          '<span class="text-xs sm:text-sm text-emerald-700 font-semibold">Semua kata sudah disusun! Klik "Periksa Jawaban".</span>';
-      } else {
-        dom.scrambleBankZone.innerHTML = availableTiles
-          .map(
-            (tile) => `
-            <button
-              type="button"
-              data-action="pick-tile"
-              data-uid="${tile.uid}"
-              class="btn-tactile inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white hover:bg-amber-100 text-slate-800 font-display text-lg sm:text-2xl font-bold shadow-sm border-2 border-amber-300 border-b-4 cursor-pointer"
-            >
-              <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-              </svg>
-              <span>${escapeHtml(tile.word)}</span>
-            </button>`
-          )
-          .join("");
-      }
-    }
-
-    async function handlePickScrambleTile(uid) {
-      if (state.stage !== "scramble" || state.isTransitioning) return;
-      const tile = state.scrambleTiles.find((t) => t.uid === uid && !t.placed);
-      if (!tile) return;
-
-      tile.placed = true;
-      state.scrambleSelectedIds.push(uid);
-      dom.scrambleFeedbackBanner.classList.add("hidden");
-      renderScrambleZones();
-
-      // Putar audio kata tersebut 1x secara bersih
-      const token = state.sessionToken;
-      const mp3Path = getMp3PathForWord(tile.word);
-      dom.scrambleAudioStatusText.textContent = `Memutar ${mp3Path}...`;
-      const res = await playMp3FileOnce(mp3Path, token, 450);
-      if (state.sessionToken === token) {
-        dom.scrambleAudioStatusText.textContent = res.ok
-          ? `Kata "${tile.word}" diputar.`
-          : `File ${mp3Path} belum ada di folder audio/.`;
-      }
-    }
-
-    function handleRemoveScrambleTile(uid) {
-      if (state.stage !== "scramble" || state.isTransitioning) return;
-      const tile = state.scrambleTiles.find((t) => t.uid === uid && t.placed);
-      if (!tile) return;
-
-      tile.placed = false;
-      state.scrambleSelectedIds = state.scrambleSelectedIds.filter((id) => id !== uid);
-      dom.scrambleFeedbackBanner.classList.add("hidden");
-      renderScrambleZones();
-    }
-
-    function handleResetScramble() {
-      if (state.stage !== "scramble" || state.isTransitioning) return;
-      state.scrambleTiles.forEach((t) => {
-        t.placed = false;
-      });
-      state.scrambleSelectedIds = [];
-      dom.scrambleFeedbackBanner.classList.add("hidden");
-      renderScrambleZones();
-    }
-
-    function handleCheckScrambleAnswer() {
-      if (state.stage !== "scramble") return;
-      const sentenceObj = state.turnSentences[state.sentenceIndex];
-
-      if (state.scrambleSelectedIds.length < sentenceObj.words.length) {
-        dom.scrambleFeedbackBanner.className =
-          "w-full rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold border bg-amber-50 border-amber-300 text-amber-800";
-        dom.scrambleFeedbackBanner.textContent = `Susunan belum lengkap! Masih ada ${
-          sentenceObj.words.length - state.scrambleSelectedIds.length
-        } kata yang belum dipindahkan.`;
-        dom.scrambleFeedbackBanner.classList.remove("hidden");
-        return;
-      }
-
-      const arrangedWords = state.scrambleSelectedIds.map((uid) => {
-        const t = state.scrambleTiles.find((item) => item.uid === uid);
-        return t ? t.word.toLowerCase() : "";
-      });
-      const targetWords = sentenceObj.words.map((w) => w.toLowerCase());
-      const isExactMatch =
-        arrangedWords.length === targetWords.length &&
-        arrangedWords.every((w, idx) => w === targetWords[idx]);
-
-      if (isExactMatch) {
-        dom.scrambleFeedbackBanner.className =
-          "w-full rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold border bg-emerald-100 border-emerald-400 text-emerald-900";
-        dom.scrambleFeedbackBanner.textContent = `Hebat! Susunan kalimat tepat: "${sentenceObj.fullText}" — Silakan guru berikan nilai di bawah.`;
-        dom.scrambleFeedbackBanner.classList.remove("hidden");
-      } else {
-        dom.scrambleFeedbackBanner.className =
-          "w-full rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold border bg-rose-100 border-rose-300 text-rose-800";
-        dom.scrambleFeedbackBanner.textContent =
-          "Urutan kata belum tepat. Coba klik kata di kotak atas untuk menukar posisinya, atau tekan 'Dengarkan Kalimat Lagi'.";
-        dom.scrambleFeedbackBanner.classList.remove("hidden");
-
-        dom.scrambleAnswerZone.classList.remove("shake-gentle");
-        void dom.scrambleAnswerZone.offsetWidth;
-        dom.scrambleAnswerZone.classList.add("shake-gentle");
-      }
-    }
-
-    /**
-     * =========================================================================
-     * 9. PENILAIAN MANUAL OLEH GURU & REKAP PER GILIRAN 6 KALIMAT SISWA
-     * =========================================================================
-     */
-    function handleTeacherGrade(categoryKey) {
-      if ((state.stage !== "sentence" && state.stage !== "scramble") || state.isTransitioning) {
-        return;
-      }
-      const config = SCORE_CONFIG[categoryKey];
-      if (!config) return;
-
-      hardStopAllMediaAndTimers();
-      state.isTransitioning = true;
-      setGradingButtonsEnabled(false);
-
-      state.totalClassScore += config.points;
-      state.totalSentencesPlayed += 1;
-      state.currentTurnStats.points += config.points;
-      state.currentTurnStats[categoryKey] += 1;
-
-      dom.scoreDisplay.textContent = String(state.totalClassScore);
-      dom.studentTurnScorePill.textContent = `${state.currentTurnStats.points} poin`;
-      showScoreToast(config.points, categoryKey);
-
-      dom.gradingHint.textContent = `Tercatat: ${config.label} (+${config.points} poin) untuk ${state.currentStudent}.`;
-
-      const token = state.sessionToken;
-      safeTimeout(() => {
-        if (state.sessionToken !== token) return;
-        state.isTransitioning = false;
-
-        if (state.sentenceIndex + 1 < state.turnSentences.length) {
-          state.sentenceIndex += 1;
-          launchCurrentSentenceInMode();
+        if (lancarCount > tidakCount && lancarCount >= 3) {
+          rec.category = "lancar";
+        } else if (tidakCount > lancarCount) {
+          rec.category = "tidak";
         } else {
-          // Siswa telah menyelesaikan kuota 6 kalimatnya!
-          completeCurrentStudentTurn();
+          rec.category = "kurang";
         }
-      }, AFTER_GRADE_DELAY_MS);
-    }
-
-    /**
-     * Menentukan kategori akhir siswa setelah 6 kalimat (Lancar / Kurang Lancar / Tidak Lancar),
-     * menempatkan namanya ke panel Kiri atau Kanan, dan menampilkan kartu ringkasan giliran.
-     */
-    function completeCurrentStudentTurn() {
-      hardStopAllMediaAndTimers();
-      state.stage = "turn_summary";
-      state.completedStudentsCount += 1;
-
-      const { lancar, kurang, tidak, points } = state.currentTurnStats;
-
-      // Penentuan kategori mayoritas dari 6 kalimat
-      let finalCategory = "kurang";
-      if (lancar >= 4 || (lancar > kurang && lancar > tidak)) {
-        finalCategory = "lancar";
-      } else if (tidak >= 4 || (tidak > lancar && tidak > kurang)) {
-        finalCategory = "tidak";
-      } else {
-        finalCategory = "kurang";
       }
 
-      const studentSummaryRecord = {
-        student: state.currentStudent,
-        points,
-        lancar,
-        kurang,
-        tidak,
-        totalSentences: state.turnSentences.length
-      };
-
-      state.studentCategoryRecords[finalCategory].push(studentSummaryRecord);
-      renderSidePanels();
-
-      // Tampilkan kartu ringkasan giliran siswa
-      hideAllCenterViews();
-      dom.studentTurnSummaryView.classList.remove("hidden");
-      dom.teacherGradingPanel.classList.add("hidden");
-
-      dom.mainCenterCard.className =
-        "pop-in w-full bg-gradient-to-b from-white to-amber-50/60 rounded-[2rem] shadow-xl border-4 border-amber-300 px-5 py-7 sm:px-8 sm:py-9 min-h-[320px] sm:min-h-[360px] flex flex-col items-center justify-center text-center transition-colors duration-300";
-
-      dom.turnSummaryStudentName.textContent = state.currentStudent;
-      dom.turnCountLancar.textContent = String(lancar);
-      dom.turnCountKurang.textContent = String(kurang);
-      dom.turnCountTidak.textContent = String(tidak);
-
-      if (finalCategory === "lancar") {
-        dom.turnSummaryCategoryBadge.className =
-          "px-4 py-1.5 rounded-2xl bg-emerald-100 text-emerald-800 font-display text-base sm:text-lg font-bold border border-emerald-300";
-        dom.turnSummaryCategoryBadge.textContent = `Panel Kiri: Lancar (${points} Poin)`;
-      } else if (finalCategory === "tidak") {
-        dom.turnSummaryCategoryBadge.className =
-          "px-4 py-1.5 rounded-2xl bg-rose-100 text-rose-800 font-display text-base sm:text-lg font-bold border border-rose-300";
-        dom.turnSummaryCategoryBadge.textContent = `Panel Kanan: Tidak Lancar (${points} Poin)`;
-      } else {
-        dom.turnSummaryCategoryBadge.className =
-          "px-4 py-1.5 rounded-2xl bg-amber-100 text-amber-900 font-display text-base sm:text-lg font-bold border border-amber-300";
-        dom.turnSummaryCategoryBadge.textContent = `Panel Kanan: Kurang Lancar (${points} Poin)`;
+      function renderTopScore() {
+        let sum = 0;
+        studentRecordsMap.forEach((rec) => {
+          sum += rec.totalPoints;
+        });
+        document.getElementById("totalScorePill").textContent = `Total Poin: ${sum}`;
       }
 
-      if (state.isSoloMode) {
-        dom.turnRemainingStudentsText.textContent = "Sesi latihan mandiri 6 kalimat telah selesai.";
-        dom.btnNextStudentTurn.textContent = "Latihan 6 Kalimat Lagi";
-      } else {
-        const remainingCount = state.remainingStudentPool.length;
-        if (remainingCount > 0) {
-          dom.turnRemainingStudentsText.textContent = `Sisa siswa yang belum maju: ${remainingCount} siswa.`;
-          dom.btnNextStudentTurn.textContent = "Acak Siswa Berikutnya";
+      function renderSidePanels() {
+        const lancarListEl = document.getElementById("lancarList");
+        const rightListEl = document.getElementById("rightList");
+        const lancarCountEl = document.getElementById("lancarCount");
+        const rightCountEl = document.getElementById("rightPanelCount");
+
+        const lancarStudents = [];
+        const rightStudents = [];
+
+        studentRecordsMap.forEach((rec) => {
+          if (rec.category === "pending") return;
+          if (rec.category === "lancar") {
+            lancarStudents.push(rec);
+          } else {
+            rightStudents.push(rec);
+          }
+        });
+
+        lancarCountEl.textContent = String(lancarStudents.length);
+        rightCountEl.textContent = String(rightStudents.length);
+
+        if (lancarStudents.length === 0) {
+          lancarListEl.innerHTML = `<li class="empty-note">Belum ada siswa di kolom Lancar.</li>`;
         } else {
-          dom.turnRemainingStudentsText.textContent =
-            "Semua siswa dalam daftar sudah mendapat giliran 6 kalimat!";
-          dom.btnNextStudentTurn.textContent = "Acak Putaran Baru";
+          lancarListEl.innerHTML = lancarStudents
+            .map(
+              (s) => `
+              <li class="student-item">
+                <span>${escapeHtml(s.name)}</span>
+                <span class="sub-tag">${s.totalPoints} pts</span>
+              </li>`
+            )
+            .join("");
+        }
+
+        if (rightStudents.length === 0) {
+          rightListEl.innerHTML = `<li class="empty-note">Belum ada siswa di kolom ini.</li>`;
+        } else {
+          rightListEl.innerHTML = rightStudents
+            .map((s) => {
+              const isMid = s.category === "kurang";
+              const cls = isMid ? "student-item mid-fluent" : "student-item not-fluent";
+              const tagText = isMid ? "Kurang Lancar" : "Tidak Lancar";
+              return `
+                <li class="${cls}">
+                  <span>${escapeHtml(s.name)}</span>
+                  <span class="sub-tag">${tagText}</span>
+                </li>`;
+            })
+            .join("");
         }
       }
 
-      updateTopProgressUI();
-      triggerCenterCardPop();
-    }
-
-    /**
-     * =========================================================================
-     * 10. PEMBARUAN UI PANEL KIRI/KANAN, PROGRES, DAN LAYAR AKHIR
-     * =========================================================================
-     */
-    function updateTopProgressUI() {
-      const totalInTurn = state.turnSentences.length || SENTENCES_PER_STUDENT;
-      const currentNum = Math.min(state.sentenceIndex + 1, totalInTurn);
-      const sentenceObj = state.turnSentences[state.sentenceIndex];
-
-      dom.sentenceCounterText.textContent = `Kalimat ${currentNum} / ${totalInTurn}`;
-      dom.modeBadge.textContent =
-        state.gameMode === "scramble" ? "Mode: Menyusun Kalimat" : "Mode: Membaca";
-
-      if (sentenceObj) {
-        dom.topicBadge.textContent = `Topik: ${sentenceObj.topic}`;
+      function renderGradeButtonsHtml() {
+        return `
+          <div class="grade-panel">
+            <div class="grade-label">Penilaian Manual Guru</div>
+            <div class="grade-buttons">
+              <button type="button" class="btn btn-lancar" data-grade="lancar">Lancar (+100)</button>
+              <button type="button" class="btn btn-kurang" data-grade="kurang">Kurang Lancar (+50)</button>
+              <button type="button" class="btn btn-tidak" data-grade="tidak">Tidak Lancar (+10)</button>
+            </div>
+          </div>
+        `;
       }
 
-      let stageFraction = 0.2;
-      if (state.stage === "word") {
-        stageFraction = 0.5;
-        dom.stageLabelText.textContent = "Tahap 1: Dengarkan Kata (2x)";
-        dom.stageLabelText.className = "px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 font-semibold";
-      } else if (state.stage === "sentence") {
-        stageFraction = 0.9;
-        dom.stageLabelText.textContent = "Tahap 2: Baca Kalimat Utuh";
-        dom.stageLabelText.className = "px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold";
-      } else if (state.stage === "scramble") {
-        stageFraction = 0.85;
-        dom.stageLabelText.textContent = "Susun Kata Menjadi Kalimat";
-        dom.stageLabelText.className = "px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-800 font-bold";
-      } else if (state.stage === "turn_summary") {
-        stageFraction = 1;
-        dom.stageLabelText.textContent = "Giliran 6 Kalimat Selesai";
-        dom.stageLabelText.className = "px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold";
-      } else {
-        dom.stageLabelText.textContent = "Acak Nama Siswa";
-        dom.stageLabelText.className = "px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold";
-      }
+      function renderArena() {
+        const stageEl = document.getElementById("centerStage");
+        if (!stageEl) return;
 
-      const progressRatio =
-        state.stage === "turn_summary"
-          ? 1
-          : (state.sentenceIndex + stageFraction) / totalInTurn;
-      const percent = Math.min(100, Math.round(progressRatio * 100));
-      dom.progressBarFill.style.width = `${percent}%`;
-    }
+        if (state.phase === "final-summary") {
+          renderFinalSummary(stageEl);
+          return;
+        }
 
-    function setGradingButtonsEnabled(enabled) {
-      dom.btnGradeLancar.disabled = !enabled;
-      dom.btnGradeKurang.disabled = !enabled;
-      dom.btnGradeTidak.disabled = !enabled;
-    }
-
-    function showScoreToast(points, categoryKey) {
-      dom.scoreToast.textContent = `+${points} Poin (${SCORE_CONFIG[categoryKey].label})`;
-      dom.scoreToast.className = "hidden";
-      void dom.scoreToast.offsetWidth;
-
-      if (categoryKey === "lancar") {
-        dom.scoreToast.className =
-          "score-toast-anim absolute -bottom-8 right-1 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-bold shadow whitespace-nowrap pointer-events-none";
-      } else if (categoryKey === "kurang") {
-        dom.scoreToast.className =
-          "score-toast-anim absolute -bottom-8 right-1 px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-xs font-bold shadow whitespace-nowrap pointer-events-none";
-      } else {
-        dom.scoreToast.className =
-          "score-toast-anim absolute -bottom-8 right-1 px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-xs font-bold shadow whitespace-nowrap pointer-events-none";
-      }
-    }
-
-    function renderSidePanels() {
-      // Panel Kiri: Lancar
-      const lancarArr = state.studentCategoryRecords.lancar;
-      dom.leftLancarBadge.textContent = `${lancarArr.length} siswa`;
-      if (lancarArr.length === 0) {
-        dom.leftLancarList.innerHTML =
-          '<p class="text-xs text-slate-400 italic text-center py-6">Belum ada siswa di daftar Lancar.</p>';
-      } else {
-        dom.leftLancarList.innerHTML = lancarArr
-          .map(
-            (item) => `
-            <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3 shadow-2xs">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-display text-sm sm:text-base font-bold text-emerald-900">${escapeHtml(
-                  item.student
-                )}</span>
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-white">${item.points} poin</span>
-              </div>
-              <p class="text-[11px] text-emerald-800/85 mt-1">
-                6 Kalimat: ${item.lancar} Lancar, ${item.kurang} Kurang, ${item.tidak} Tidak
+        if (state.phase === "shuffling") {
+          stageEl.innerHTML = `
+            <div class="shuffle-box">
+              <span class="topic-tag">Giliran Maju ke Depan</span>
+              <h2 class="display-font" style="font-size: 26px; margin-top: 6px;">Mengacak Nama Siswa...</h2>
+              <div class="shuffle-rolling display-font" id="shuffleRollingText">${escapeHtml(state.rollDisplay)}</div>
+              <p style="color: #475569; font-size: 14px; margin-bottom: 20px;">
+                Setiap siswa akan mengerjakan <strong>${SENTENCES_PER_STUDENT} kalimat</strong> (${state.mode === "arrange" ? "Mode Menyusun Kalimat Acak" : "Mode Membaca Kalimat"}).
               </p>
-            </div>`
-          )
-          .join("");
-      }
-
-      // Panel Kanan Atas: Tidak Lancar
-      const tidakArr = state.studentCategoryRecords.tidak;
-      dom.rightTidakBadge.textContent = `${tidakArr.length} siswa`;
-      if (tidakArr.length === 0) {
-        dom.rightTidakList.innerHTML =
-          '<p class="text-xs text-slate-400 italic text-center py-6">Belum ada siswa di daftar Tidak Lancar.</p>';
-      } else {
-        dom.rightTidakList.innerHTML = tidakArr
-          .map(
-            (item) => `
-            <div class="rounded-2xl bg-rose-50 border border-rose-200 p-3 shadow-2xs">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-display text-sm sm:text-base font-bold text-rose-900">${escapeHtml(
-                  item.student
-                )}</span>
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500 text-white">${item.points} poin</span>
+              <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+                <button type="button" class="btn btn-secondary" id="btnReRollStudent">Acak Ulang</button>
+                <button type="button" class="btn btn-primary" id="btnBeginTurn">Mulai Giliran Siswa →</button>
               </div>
-              <p class="text-[11px] text-rose-800/85 mt-1">
-                6 Kalimat: ${item.lancar} Lancar, ${item.kurang} Kurang, ${item.tidak} Tidak
-              </p>
-            </div>`
-          )
-          .join("");
-      }
+            </div>
+          `;
+          document.getElementById("btnReRollStudent")?.addEventListener("click", handleStudentShuffle);
+          document.getElementById("btnBeginTurn")?.addEventListener("click", beginActiveStudentTurn);
+          return;
+        }
 
-      // Panel Kanan Bawah: Kurang Lancar
-      const kurangArr = state.studentCategoryRecords.kurang;
-      dom.rightKurangBadge.textContent = `${kurangArr.length} siswa`;
-      if (kurangArr.length === 0) {
-        dom.rightKurangList.innerHTML =
-          '<p class="text-xs text-slate-400 italic text-center py-3">Belum ada catatan Kurang Lancar.</p>';
-      } else {
-        dom.rightKurangList.innerHTML = kurangArr
-          .map(
-            (item) => `
-            <div class="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="text-xs font-bold text-amber-900 truncate">${escapeHtml(item.student)}</div>
-                <div class="text-[11px] text-amber-800/80 truncate">${item.lancar}L • ${item.kurang}K • ${item.tidak}T</div>
+        const studentName = state.students[state.activeStudentIdx] || "Siswa";
+
+        if (state.phase === "turn-summary") {
+          const turnTotal = state.turnScores.reduce((acc, item) => acc + item.points, 0);
+          const lancarCnt = state.turnScores.filter((i) => i.grade === "lancar").length;
+          const kurangCnt = state.turnScores.filter((i) => i.grade === "kurang").length;
+          const tidakCnt = state.turnScores.filter((i) => i.grade === "tidak").length;
+          const allStudentsDone = state.usedStudentIndices.size >= state.students.length;
+
+          stageEl.innerHTML = `
+            <div class="summary-card">
+              <span class="topic-tag">Selesai 6 Kalimat</span>
+              <h2 class="display-font" style="font-size: 28px; margin-top: 6px;">Hasil Giliran: ${escapeHtml(studentName)}</h2>
+              <div class="summary-stats">
+                <div class="stat-box">
+                  <div class="stat-num">${turnTotal}</div>
+                  <div class="stat-caption">Poin Giliran Ini</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-num" style="color: #16a34a;">${lancarCnt}</div>
+                  <div class="stat-caption">Lancar</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-num" style="color: #ca8a04;">${kurangCnt}</div>
+                  <div class="stat-caption">Kurang Lancar</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-num" style="color: #dc2626;">${tidakCnt}</div>
+                  <div class="stat-caption">Tidak Lancar</div>
+                </div>
               </div>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 shrink-0">${item.points} poin</span>
-            </div>`
-          )
-          .join("");
+              <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 16px;">
+                ${
+                  !allStudentsDone
+                    ? `<button type="button" class="btn btn-primary" id="btnNextStudentRoll">Acak Siswa Berikutnya →</button>`
+                    : ""
+                }
+                <button type="button" class="btn btn-secondary" id="btnShowFinalSummary">Lihat Rekap Akhir Kelas</button>
+              </div>
+            </div>
+          `;
+          document.getElementById("btnNextStudentRoll")?.addEventListener("click", handleStudentShuffle);
+          document.getElementById("btnShowFinalSummary")?.addEventListener("click", () => {
+            stopAllAudio();
+            state.phase = "final-summary";
+            renderArena();
+          });
+          return;
+        }
+
+        const sentence = getCurrentSentence();
+        const progressPct = Math.round(((state.turnIndex + 1) / SENTENCES_PER_STUDENT) * 100);
+
+        const bannerHtml = `
+          <div>
+            <div class="active-student-banner">
+              <div class="student-spotlight">Siswa: ${escapeHtml(studentName)}</div>
+              <div class="quota-badge">Kalimat ${state.turnIndex + 1} / ${SENTENCES_PER_STUDENT}</div>
+            </div>
+            <div class="progress-track" style="margin-top: 10px;">
+              <div class="progress-fill" style="width: ${progressPct}%;"></div>
+            </div>
+          </div>
+        `;
+
+        if (state.phase === "word-intro") {
+          const currentWord = sentence.words[state.wordIndex] || "";
+          const dotsHtml = sentence.words
+            .map((_, idx) => {
+              let cls = "word-dot";
+              if (idx < state.wordIndex) cls += " done";
+              else if (idx === state.wordIndex) cls += " current";
+              return `<span class="${cls}"></span>`;
+            })
+            .join("");
+
+          stageEl.innerHTML = `
+            ${bannerHtml}
+            <div class="word-display-area">
+              <span class="topic-tag">${escapeHtml(sentence.topic)}</span>
+              <div class="single-word display-font">${escapeHtml(currentWord)}</div>
+              <div class="speaker-status">
+                <span id="speakerIcon" class="speaker-icon ${state.isPlayingAudio ? "pulse" : ""}">🔊</span>
+                <span id="speakerStatusText">${escapeHtml(state.audioStatusText)}</span>
+              </div>
+              <div class="word-dots">${dotsHtml}</div>
+              <div style="margin-top: 18px;">
+                <button type="button" class="btn btn-secondary btn-sm" id="btnReplayWord">Putar Ulang Kata Ini (2x)</button>
+                <button type="button" class="btn btn-neutral btn-sm" id="btnSkipToSentence">Langsung ke Kalimat →</button>
+              </div>
+            </div>
+            ${renderGradeButtonsHtml()}
+          `;
+
+          document.getElementById("btnReplayWord")?.addEventListener("click", () => {
+            stopAllAudio();
+            const tok = activeToken;
+            state.repeatCount = 0;
+            runWordRepeatCycle(tok);
+          });
+          document.getElementById("btnSkipToSentence")?.addEventListener("click", () => {
+            transitionToSentenceReading(activeToken);
+          });
+        } else if (state.phase === "sentence-read") {
+          stageEl.innerHTML = `
+            ${bannerHtml}
+            <div class="sentence-box">
+              <span class="topic-tag">${escapeHtml(sentence.topic)} • Giliran Membaca</span>
+              <div class="full-sentence-text display-font">${escapeHtml(sentence.text)}</div>
+              <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; align-items: center;">
+                <button type="button" class="btn btn-secondary" id="btnListenSentenceAgain">
+                  <span id="speakerIcon" class="speaker-icon ${state.isPlayingAudio ? "pulse" : ""}">🔊</span>
+                  Dengarkan Kalimat Lagi
+                </button>
+                <button type="button" class="btn btn-neutral btn-sm" id="btnReplayWordsAgain">Ulangi Kata 2x</button>
+              </div>
+              <div style="margin-top: 10px; font-size: 13px; color: #64748b;" id="speakerStatusText">${escapeHtml(state.audioStatusText)}</div>
+            </div>
+            ${renderGradeButtonsHtml()}
+          `;
+
+          document.getElementById("btnListenSentenceAgain")?.addEventListener("click", playSentenceAudioAgain);
+          document.getElementById("btnReplayWordsAgain")?.addEventListener("click", startWordIntroForCurrentSentence);
+        } else if (state.phase === "arrange-play") {
+          const placedIds = new Set(state.placedTiles.map((t) => t.id));
+          const orderedAnswer = state.placedTiles;
+
+          const answerTilesHtml =
+            orderedAnswer.length === 0
+              ? `<span style="color: #64748b; font-size: 14px;">Ketuk kata di bawah untuk menyusun kalimat...</span>`
+              : orderedAnswer
+                  .map(
+                    (tile) => `
+                    <button type="button" class="word-tile placed" data-remove-id="${tile.id}">
+                      ${escapeHtml(tile.word)}
+                    </button>`
+                  )
+                  .join("");
+
+          const poolTilesHtml = state.placedTiles
+            .map((tile) => {
+              const isUsed = false;
+              return `<button type="button" class="word-tile" data-pick-word="${escapeHtml(tile.word)}" ${isUsed ? "disabled" : ""}>${escapeHtml(tile.word)}</button>`;
+            });
+
+          // Render from a fixed pool list so placed words disappear cleanly from pool
+          const activeAnswerIds = state.currentAnswerIds || [];
+          const answerItems = activeAnswerIds
+            .map((id) => state.placedTiles.find((t) => t.id === id))
+            .filter(Boolean);
+
+          const poolItems = state.placedTiles.filter((t) => !activeAnswerIds.includes(t.id));
+
+          const renderedAnswerHtml =
+            answerItems.length === 0
+              ? `<span style="color: #64748b; font-size: 14px;">Ketuk kartu kata di bawah untuk menyusun kalimat...</span>`
+              : answerItems
+                  .map(
+                    (t) =>
+                      `<button type="button" class="word-tile placed" data-remove-tile="${t.id}">${escapeHtml(t.word)}</button>`
+                  )
+                  .join("");
+
+          const renderedPoolHtml = poolItems
+            .map(
+              (t) =>
+                `<button type="button" class="word-tile" data-add-tile="${t.id}" data-word="${escapeHtml(t.word)}">${escapeHtml(t.word)}</button>`
+            )
+            .join("");
+
+          let feedbackHtml = "";
+          if (state.arrangeChecked) {
+            feedbackHtml = state.arrangeCorrect
+              ? `<div class="feedback-banner feedback-ok">Susunan kalimat tepat! Silakan baca kalimatnya.</div>`
+              : `<div class="feedback-banner feedback-warn">Susunan belum tepat. Kalimat acuan: "${escapeHtml(sentence.text)}"</div>`;
+          }
+
+          stageEl.innerHTML = `
+            ${bannerHtml}
+            <div style="text-align: center;">
+              <span class="topic-tag">${escapeHtml(sentence.topic)} • Menyusun Kalimat Acak</span>
+              <div class="answer-tray" id="answerTray">${renderedAnswerHtml}</div>
+              <div class="pool-tray" id="poolTray">${renderedPoolHtml}</div>
+              ${feedbackHtml}
+              <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 8px;">
+                <button type="button" class="btn btn-primary btn-sm" id="btnCheckArrange">Periksa Susunan</button>
+                <button type="button" class="btn btn-neutral btn-sm" id="btnClearArrange">Kosongkan</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnListenSentenceAgain">
+                  <span id="speakerIcon" class="speaker-icon ${state.isPlayingAudio ? "pulse" : ""}">🔊</span>
+                  Dengarkan Kalimat Lagi
+                </button>
+              </div>
+              <div style="margin-top: 10px; font-size: 13px; color: #64748b;" id="speakerStatusText">${escapeHtml(state.audioStatusText)}</div>
+            </div>
+            ${renderGradeButtonsHtml()}
+          `;
+
+          document.querySelectorAll("[data-add-tile]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const tileId = btn.getAttribute("data-add-tile");
+              const wordText = btn.getAttribute("data-word") || "";
+              if (!state.currentAnswerIds) state.currentAnswerIds = [];
+              state.currentAnswerIds.push(tileId);
+              state.arrangeChecked = false;
+              stopAllAudio();
+              const tok = activeToken;
+              state.audioStatusText = `Audio kata: "${wordText}"`;
+              playSingleMp3(normalizeWordFile(wordText), tok, () => {
+                if (tok === activeToken) {
+                  state.audioStatusText = "Siap menyusun kata berikutnya";
+                  updateSpeakerVisual();
+                }
+              });
+              renderArena();
+            });
+          });
+
+          document.querySelectorAll("[data-remove-tile]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const tileId = btn.getAttribute("data-remove-tile");
+              state.currentAnswerIds = (state.currentAnswerIds || []).filter((id) => id !== tileId);
+              state.arrangeChecked = false;
+              renderArena();
+            });
+          });
+
+          document.getElementById("btnClearArrange")?.addEventListener("click", () => {
+            state.currentAnswerIds = [];
+            state.arrangeChecked = false;
+            renderArena();
+          });
+
+          document.getElementById("btnCheckArrange")?.addEventListener("click", () => {
+            const arrangedWords = (state.currentAnswerIds || [])
+              .map((id) => state.placedTiles.find((t) => t.id === id)?.word)
+              .filter(Boolean);
+            state.arrangeChecked = true;
+            state.arrangeCorrect =
+              arrangedWords.length === sentence.words.length &&
+              arrangedWords.join(" ").toLowerCase() === sentence.words.join(" ").toLowerCase();
+            renderArena();
+          });
+
+          document.getElementById("btnListenSentenceAgain")?.addEventListener("click", playSentenceAudioAgain);
+        }
+
+        // Bind manual teacher grade buttons
+        stageEl.querySelectorAll("[data-grade]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.currentAnswerIds = [];
+            const grade = btn.getAttribute("data-grade");
+            applyGrade(grade);
+          });
+        });
       }
-    }
 
-    /**
-     * LAYAR AKHIR: REKAP SKOR & DAFTAR LENGKAP PER KATEGORI
-     */
-    function showFinalEndScreen() {
-      hardStopAllMediaAndTimers();
-      state.stage = "finished";
+      function renderFinalSummary(stageEl) {
+        const rows = [];
+        studentRecordsMap.forEach((rec) => {
+          const label =
+            rec.category === "lancar"
+              ? "Lancar"
+              : rec.category === "kurang"
+              ? "Kurang Lancar"
+              : rec.category === "tidak"
+              ? "Tidak Lancar"
+              : "Belum Selesai";
+          rows.push(`
+            <tr>
+              <td><strong>${escapeHtml(rec.name)}</strong></td>
+              <td>${label}</td>
+              <td>${rec.gradedCount} kalimat</td>
+              <td><strong>${rec.totalPoints}</strong></td>
+            </tr>
+          `);
+        });
 
-      dom.mainGameLayout.classList.add("hidden");
-      dom.endScreenSection.classList.remove("hidden");
+        stageEl.innerHTML = `
+          <div class="summary-card">
+            <span class="topic-tag">Rekap Akhir Kelas</span>
+            <h2 class="display-font" style="font-size: 28px; margin-top: 6px;">Ringkasan Nilai Siswa</h2>
+            <div class="recap-table-wrap">
+              <table class="recap-table">
+                <thead>
+                  <tr>
+                    <th>Nama Siswa</th>
+                    <th>Kategori</th>
+                    <th>Jumlah Dinilai</th>
+                    <th>Total Poin</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.length > 0 ? rows.join("") : `<tr><td colspan="4">Belum ada data penilaian.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+            <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 22px;">
+              <button type="button" class="btn btn-primary" id="btnContinueNextStudent">Acak Siswa Berikutnya</button>
+              <button type="button" class="btn btn-neutral" id="btnBackToSetupFromSummary">Kembali ke Pengaturan</button>
+            </div>
+          </div>
+        `;
 
-      const modeText =
-        state.gameMode === "scramble"
-          ? "Mode Menyusun Kalimat Acak (6 kalimat per siswa)"
-          : "Mode Membaca Kalimat (6 kalimat per siswa)";
-      dom.finalModeSummaryText.textContent = modeText;
-
-      const maxPossiblePoints = state.totalSentencesPlayed * SCORE_CONFIG.lancar.points;
-      dom.finalTotalScore.textContent = String(state.totalClassScore);
-      dom.finalMaxScoreText.textContent = `dari maksimal ${maxPossiblePoints.toLocaleString("id-ID")} poin (${
-        state.totalSentencesPlayed
-      } kalimat dikerjakan)`;
-
-      dom.finalCountLancar.textContent = String(state.studentCategoryRecords.lancar.length);
-      dom.finalCountKurang.textContent = String(state.studentCategoryRecords.kurang.length);
-      dom.finalCountTidak.textContent = String(state.studentCategoryRecords.tidak.length);
-
-      dom.finalListLancar.innerHTML = renderFinalCategoryItems(
-        state.studentCategoryRecords.lancar,
-        "Tidak ada siswa pada kategori ini."
-      );
-      dom.finalListKurang.innerHTML = renderFinalCategoryItems(
-        state.studentCategoryRecords.kurang,
-        "Tidak ada siswa pada kategori ini."
-      );
-      dom.finalListTidak.innerHTML = renderFinalCategoryItems(
-        state.studentCategoryRecords.tidak,
-        "Tidak ada siswa pada kategori ini."
-      );
-    }
-
-    function renderFinalCategoryItems(items, emptyText) {
-      if (items.length === 0) {
-        return `<p class="text-slate-400 italic py-2">${emptyText}</p>`;
+        document.getElementById("btnContinueNextStudent")?.addEventListener("click", handleStudentShuffle);
+        document.getElementById("btnBackToSetupFromSummary")?.addEventListener("click", showSetupScreen);
       }
-      return items
-        .map(
-          (item) => `
-          <div class="bg-white rounded-xl p-2.5 border border-slate-200/80">
-            <div class="font-bold text-slate-800">${escapeHtml(item.student)} <span class="text-[11px] text-sky-700">(${item.points} poin)</span></div>
-            <div class="text-[11px] text-slate-600">6 Kalimat: ${item.lancar} Lancar, ${item.kurang} Kurang, ${item.tidak} Tidak</div>
-          </div>`
-        )
-        .join("");
-    }
 
-    function returnToSetupScreen() {
-      hardStopAllMediaAndTimers();
-      state.stage = "setup";
-      dom.mainGameLayout.classList.add("hidden");
-      dom.endScreenSection.classList.add("hidden");
-      dom.btnBackToSetup.classList.add("hidden");
-      dom.setupScreen.classList.remove("hidden");
-    }
-
-    /**
-     * =========================================================================
-     * 11. PEMASANGAN EVENT LISTENER
-     * =========================================================================
-     */
-    dom.studentNamesInput.addEventListener("input", updateStudentPreview);
-
-    dom.btnFillSampleNames.addEventListener("click", () => {
-      dom.studentNamesInput.value = SAMPLE_STUDENTS.join("\n");
-      updateStudentPreview();
-    });
-
-    dom.btnClearNames.addEventListener("click", () => {
-      dom.studentNamesInput.value = "";
-      updateStudentPreview();
-    });
-
-    dom.btnStartGame.addEventListener("click", startGameFromSetup);
-    dom.btnBackToSetup.addEventListener("click", returnToSetupScreen);
-
-    dom.btnStartWordsNow.addEventListener("click", () => {
-      if (state.stage === "shuffle") {
-        launchCurrentSentenceInMode();
+      function showSetupScreen() {
+        stopAllAudio();
+        state.phase = "setup";
+        document.getElementById("arenaScreen").classList.add("hidden");
+        document.getElementById("setupScreen").classList.remove("hidden");
+        updateNamePreview();
       }
-    });
 
-    dom.btnReshuffleStudent.addEventListener("click", () => {
-      if (state.stage === "shuffle" && state.currentStudent) {
-        state.remainingStudentPool.push(state.currentStudent);
-        state.currentStudent = "";
-        beginShuffleStudentStage();
+      function updateNamePreview() {
+        const raw = document.getElementById("studentNamesInput").value;
+        const names = parseNames(raw);
+        const countEl = document.getElementById("studentCountText");
+        const chipsEl = document.getElementById("namePreviewChips");
+        countEl.textContent = `${names.length} siswa terdeteksi`;
+        chipsEl.innerHTML = names.map((n) => `<span class="chip">${escapeHtml(n)}</span>`).join("");
       }
-    });
 
-    // Mode 1 Listeners
-    dom.btnReplayWord.addEventListener("click", () => {
-      if (state.stage === "word" && !state.isTransitioning) {
-        startWordByWordSequence(state.wordIndex);
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
       }
-    });
 
-    dom.btnListenSentenceAgain.addEventListener("click", () => {
-      handleManualPlaySentenceAudio(dom.sentenceAudioStatusText);
-    });
+      // Event Listeners
+      document.getElementById("studentNamesInput").addEventListener("input", updateNamePreview);
 
-    // Mode 2 (Scramble) Listeners via Delegasi Klik
-    dom.scrambleBankZone.addEventListener("click", (e) => {
-      const btn = e.target.closest('[data-action="pick-tile"]');
-      if (btn) {
-        handlePickScrambleTile(btn.getAttribute("data-uid"));
-      }
-    });
+      document.getElementById("btnFillSample").addEventListener("click", () => {
+        document.getElementById("studentNamesInput").value = SAMPLE_NAMES.join("\n");
+        document.getElementById("setupError").textContent = "";
+        updateNamePreview();
+      });
 
-    dom.scrambleAnswerZone.addEventListener("click", (e) => {
-      const btn = e.target.closest('[data-action="remove-tile"]');
-      if (btn) {
-        handleRemoveScrambleTile(btn.getAttribute("data-uid"));
-      }
-    });
+      document.getElementById("btnStartSession").addEventListener("click", () => {
+        const names = parseNames(document.getElementById("studentNamesInput").value);
+        const errEl = document.getElementById("setupError");
+        if (names.length === 0) {
+          errEl.textContent = "Silakan masukkan minimal 1 nama siswa terlebih dahulu.";
+          return;
+        }
+        errEl.textContent = "";
 
-    dom.btnCheckScramble.addEventListener("click", handleCheckScrambleAnswer);
-    dom.btnResetScramble.addEventListener("click", handleResetScramble);
-    dom.btnListenSentenceScramble.addEventListener("click", () => {
-      handleManualPlaySentenceAudio(dom.scrambleAudioStatusText);
-    });
+        state.students = names;
+        state.mode = document.getElementById("gameModeSelect").value;
+        state.sentenceOrder = document.getElementById("sentenceOrderSelect").value;
+        state.usedStudentIndices.clear();
+        state.sentenceCursor = 0;
+        state.currentAnswerIds = [];
 
-    // Student Turn Summary Listeners
-    dom.btnNextStudentTurn.addEventListener("click", () => {
-      if (state.isSoloMode) {
-        prepareStudentTurn("Siswa Latihan", true);
-      } else {
-        beginShuffleStudentStage();
-      }
-    });
+        names.forEach((n) => getOrCreateStudentRecord(n));
+        renderSidePanels();
+        renderTopScore();
 
-    dom.btnFinishClassNow.addEventListener("click", showFinalEndScreen);
+        document.getElementById("setupScreen").classList.add("hidden");
+        document.getElementById("arenaScreen").classList.remove("hidden");
 
-    // Teacher Grading Listeners
-    dom.btnGradeLancar.addEventListener("click", () => handleTeacherGrade("lancar"));
-    dom.btnGradeKurang.addEventListener("click", () => handleTeacherGrade("kurang"));
-    dom.btnGradeTidak.addEventListener("click", () => handleTeacherGrade("tidak"));
+        handleStudentShuffle();
+      });
 
-    // End Screen Listeners
-    dom.btnPlayAgainSameStudents.addEventListener("click", startGameFromSetup);
-    dom.btnEditStudentsAfterEnd.addEventListener("click", returnToSetupScreen);
+      document.getElementById("btnBackSetup").addEventListener("click", showSetupScreen);
 
-    window.addEventListener("DOMContentLoaded", () => {
-      updateStudentPreview();
-    });
+      document.getElementById("btnResetAll").addEventListener("click", () => {
+        stopAllAudio();
+        studentRecordsMap.clear();
+        state.usedStudentIndices.clear();
+        state.activeStudentIdx = null;
+        state.sentenceCursor = 0;
+        state.currentAnswerIds = [];
+        renderTopScore();
+        renderSidePanels();
+        showSetupScreen();
+      });
+
+      updateNamePreview();
+    })();
   </script>
 </body>
 </html>
