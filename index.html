@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -135,6 +136,18 @@
   .game-card.pancasila-level-up .play-btn { color: #f59e0b; }
   .game-card.pancasila-level-up .badge { background: #fffbeb; color: #f59e0b; }
 
+  /* TEMA BARU: Reading */
+  .game-card.reading .icon {
+    background: linear-gradient(135deg, #e0f2fe, #dcfce7);
+    color: #0284c7;
+  }
+  .game-card.reading:hover:not(.disabled) {
+    border-color: #0284c7;
+    box-shadow: 0 16px 40px rgba(2,132,199,0.18);
+  }
+  .game-card.reading .play-btn { color: #0284c7; }
+  .game-card.reading .badge { background: #e0f2fe; color: #0284c7; }
+
   .game-card h3 {
     font-size: 18px;
     font-weight: 800;
@@ -255,6 +268,15 @@
         <p>Listen to the audio, choose the right picture, and win a certificate! Multi-player quiz about daily Pancasila values.</p>
         <span class="play-btn">Play now</span>
       </a>
+
+      <!-- Reading -->
+      <a href="reading/" class="game-card reading">
+        <span class="badge">Live</span>
+        <div class="icon">📖</div>
+        <h3>Reading</h3>
+        <p>Practice reading word by word and arranging sentences about hobbies and daily activities with time. Includes manual teacher grading.</p>
+        <span class="play-btn">Play now</span>
+      </a>
     </div>
 
     <footer>
@@ -263,3 +285,5 @@
   </div>
 </body>
 </html>
+
+```
