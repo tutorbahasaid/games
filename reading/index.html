@@ -247,7 +247,7 @@
                 1. Membaca Kalimat
               </div>
               <div class="text-[11px] sm:text-xs text-slate-600 leading-snug mt-0.5">
-                Kata muncul satu per satu (suara 2x), lalu kalimat utuh tampil untuk dibaca siswa.
+                Kata muncul satu per satu (suara 1x), lalu kalimat utuh tampil untuk dibaca siswa.
               </div>
             </div>
           </label>
@@ -346,7 +346,7 @@
       <div class="mt-4 rounded-2xl bg-amber-50/90 border border-amber-200 px-4 py-3 text-xs text-amber-900">
         <div class="font-bold mb-0.5">Panduan Suara Kelas:</div>
         <ul class="list-disc list-inside space-y-0.5 text-[11px] sm:text-xs text-amber-800">
-          <li>Setiap kata diputar sebanyak <strong>2 kali</strong> secara berurutan pada mode membaca.</li>
+          <li>Setiap kata diputar <strong>1 kali</strong> secara berurutan agar cepat pada mode membaca.</li>
           <li>Tekan tombol <strong>"Dengarkan Kalimat Lagi"</strong> kapan saja untuk memutar ulang kalimat penuh.</li>
         </ul>
       </div>
@@ -491,13 +491,13 @@
           </div>
 
           <!-- ============================================================= -->
-          <!-- TAMPILAN B: MODE 1 TAHAP 1 — KATA PER KATA (SUARA 2X)        -->
+          <!-- TAMPILAN B: MODE 1 TAHAP 1 — KATA PER KATA (SUARA 1X)        -->
           <!-- ============================================================= -->
           <div id="wordStageView" class="hidden w-full flex flex-col items-center justify-center gap-4">
             <div class="flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm font-semibold text-sky-700 bg-sky-50 px-3.5 py-1 rounded-full border border-sky-200">
               <span id="wordPositionBadge">Kata 1 dari 5</span>
               <span>•</span>
-              <span id="repeatCounterBadge">Putaran Suara: 1 / 2</span>
+              <span id="repeatCounterBadge">Putaran Suara: 1 / 1</span>
             </div>
 
             <div
@@ -518,7 +518,7 @@
             </div>
 
             <p id="audioStatusText" class="text-xs sm:text-sm font-medium text-slate-500 min-h-[20px]">
-              Mendengarkan kata "Saya" (1/2)...
+              Mendengarkan kata "Saya"...
             </p>
 
             <button
@@ -987,13 +987,12 @@
     // Kuota wajib: 6 kalimat per giliran siswa
     const SENTENCES_PER_STUDENT = 6;
 
-    // Konfigurasi durasi & jeda suara
-    const SHUFFLE_DURATION_MS = 1900;
-    const AUTO_START_TURN_DELAY_MS = 1600;
-    const BETWEEN_REPEAT_DELAY_MS = 1000;
-    const BETWEEN_WORD_DELAY_MS = 1300;
-    const FALLBACK_BEAT_DURATION_MS = 650;
-    const AFTER_GRADE_DELAY_MS = 600;
+    // Konfigurasi durasi & jeda suara (dipercepat untuk 1x putar kata)
+    const SHUFFLE_DURATION_MS = 1500;
+    const AUTO_START_TURN_DELAY_MS = 1100;
+    const BETWEEN_WORD_DELAY_MS = 550;
+    const FALLBACK_BEAT_DURATION_MS = 500;
+    const AFTER_GRADE_DELAY_MS = 450;
 
     /**
      * =========================================================================
@@ -1013,33 +1012,28 @@
       stage: "setup",    // "setup" | "shuffle" | "word" | "sentence" | "scramble" | "turn_summary" | "finished"
       totalClassScore: 0,
       totalSentencesPlayed: 0,
-      // Statistik khusus untuk 6 kalimat siswa aktif saat ini
       currentTurnStats: {
         points: 0,
         lancar: 0,
         kurang: 0,
         tidak: 0
       },
-      // Rekap siswa per kategori di panel Kiri & Kanan
       studentCategoryRecords: {
         lancar: [],
         kurang: [],
         tidak: []
       },
-      // State khusus mode menyusun kalimat acak (scramble)
-      scrambleTiles: [],      // [{ uid, word, placed }]
-      scrambleSelectedIds: [], // [uid, ...]
+      scrambleTiles: [],
+      scrambleSelectedIds: [],
       isTransitioning: false,
       sessionToken: 0
     };
 
-    // Referensi elemen DOM
     const dom = {
       btnBackToSetup: document.getElementById("btnBackToSetup"),
       scoreDisplay: document.getElementById("scoreDisplay"),
       scoreToast: document.getElementById("scoreToast"),
 
-      // Setup Screen
       setupScreen: document.getElementById("setupScreen"),
       studentNamesInput: document.getElementById("studentNamesInput"),
       studentValidationAlert: document.getElementById("studentValidationAlert"),
@@ -1049,7 +1043,6 @@
       previewStudentChips: document.getElementById("previewStudentChips"),
       btnStartGame: document.getElementById("btnStartGame"),
 
-      // Main 3-Column Game Layout
       mainGameLayout: document.getElementById("mainGameLayout"),
       sentenceCounterText: document.getElementById("sentenceCounterText"),
       modeBadge: document.getElementById("modeBadge"),
@@ -1060,7 +1053,6 @@
       stageLabelText: document.getElementById("stageLabelText"),
       mainCenterCard: document.getElementById("mainCenterCard"),
 
-      // Shuffle Stage
       shuffleStageView: document.getElementById("shuffleStageView"),
       shuffleStatusBadge: document.getElementById("shuffleStatusBadge"),
       rollingNameBox: document.getElementById("rollingNameBox"),
@@ -1070,7 +1062,6 @@
       btnStartWordsNow: document.getElementById("btnStartWordsNow"),
       btnReshuffleStudent: document.getElementById("btnReshuffleStudent"),
 
-      // Mode 1: Word Stage
       wordStageView: document.getElementById("wordStageView"),
       wordPositionBadge: document.getElementById("wordPositionBadge"),
       repeatCounterBadge: document.getElementById("repeatCounterBadge"),
@@ -1079,7 +1070,6 @@
       audioStatusText: document.getElementById("audioStatusText"),
       btnReplayWord: document.getElementById("btnReplayWord"),
 
-      // Mode 1: Full Sentence Stage
       sentenceStageView: document.getElementById("sentenceStageView"),
       sentenceStudentName: document.getElementById("sentenceStudentName"),
       fullSentenceText: document.getElementById("fullSentenceText"),
@@ -1087,7 +1077,6 @@
       sentenceSpeakerSvg: document.getElementById("sentenceSpeakerSvg"),
       sentenceAudioStatusText: document.getElementById("sentenceAudioStatusText"),
 
-      // Mode 2: Scramble Stage
       scrambleStageView: document.getElementById("scrambleStageView"),
       scrambleStudentName: document.getElementById("scrambleStudentName"),
       scrambleAnswerZone: document.getElementById("scrambleAnswerZone"),
@@ -1098,7 +1087,6 @@
       btnListenSentenceScramble: document.getElementById("btnListenSentenceScramble"),
       scrambleAudioStatusText: document.getElementById("scrambleAudioStatusText"),
 
-      // Student 6-Sentence Turn Summary View
       studentTurnSummaryView: document.getElementById("studentTurnSummaryView"),
       turnSummaryStudentName: document.getElementById("turnSummaryStudentName"),
       turnSummaryCategoryBadge: document.getElementById("turnSummaryCategoryBadge"),
@@ -1109,14 +1097,12 @@
       btnNextStudentTurn: document.getElementById("btnNextStudentTurn"),
       btnFinishClassNow: document.getElementById("btnFinishClassNow"),
 
-      // Teacher Grading
       teacherGradingPanel: document.getElementById("teacherGradingPanel"),
       gradingHint: document.getElementById("gradingHint"),
       btnGradeLancar: document.getElementById("btnGradeLancar"),
       btnGradeKurang: document.getElementById("btnGradeKurang"),
       btnGradeTidak: document.getElementById("btnGradeTidak"),
 
-      // Side Panels
       leftLancarBadge: document.getElementById("leftLancarBadge"),
       leftLancarList: document.getElementById("leftLancarList"),
       rightTidakBadge: document.getElementById("rightTidakBadge"),
@@ -1124,7 +1110,6 @@
       rightKurangBadge: document.getElementById("rightKurangBadge"),
       rightKurangList: document.getElementById("rightKurangList"),
 
-      // End Screen
       endScreenSection: document.getElementById("endScreenSection"),
       finalModeSummaryText: document.getElementById("finalModeSummaryText"),
       finalTotalScore: document.getElementById("finalTotalScore"),
@@ -1139,7 +1124,6 @@
       btnEditStudentsAfterEnd: document.getElementById("btnEditStudentsAfterEnd")
     };
 
-    // Penyimpanan timer dan objek suara aktif untuk pembersihan ketat
     let activeTimeouts = [];
     let activeIntervals = [];
     let activeAudio = null;
@@ -1159,9 +1143,6 @@
       return id;
     }
 
-    /**
-     * Menghentikan seluruh suara & timer aktif seketika agar tidak ada suara nyangkut.
-     */
     function hardStopAllMediaAndTimers() {
       state.sessionToken += 1;
 
@@ -1312,9 +1293,6 @@
       return `audio/kalimat-${sentenceId}.mp3`;
     }
 
-    /**
-     * Memutar file suara secara bersih.
-     */
     function playSoundTrackOnce(trackUrl, expectedToken, fallbackDurationMs = FALLBACK_BEAT_DURATION_MS) {
       return new Promise((resolve) => {
         if (state.sessionToken !== expectedToken) {
@@ -1379,9 +1357,6 @@
       });
     }
 
-    /**
-     * Memutar suara kalimat penuh secara manual saat tombol "Dengarkan Kalimat Lagi" ditekan.
-     */
     async function handleManualPlaySentenceAudio(statusElement) {
       const sentenceObj = state.turnSentences[state.sentenceIndex];
       if (!sentenceObj) return;
@@ -1404,7 +1379,7 @@
         statusElement.textContent = `Mendengarkan kalimat: "${sentenceObj.fullText}"`;
       }
 
-      const result = await playSoundTrackOnce(trackUrl, token, 1100);
+      const result = await playSoundTrackOnce(trackUrl, token, 1000);
       if (state.sessionToken !== token) return;
 
       setSentenceButtonPlayingVisual(false);
@@ -1418,44 +1393,26 @@
     }
 
     /**
-     * Menjalankan siklus 2x pemutaran untuk satu kata tertentu pada Mode 1.
+     * Menjalankan 1x pemutaran untuk satu kata tertentu pada Mode 1 agar cepat.
      */
-    async function playWordTwiceCycle(word, expectedToken) {
+    async function playWordOnceCycle(word, expectedToken) {
       const trackUrl = buildWordTrackUrl(word);
       dom.btnReplayWord.disabled = true;
 
-      // Putaran 1
       if (state.sessionToken !== expectedToken) return false;
-      dom.repeatCounterBadge.textContent = "Putaran Suara: 1 / 2";
-      dom.audioStatusText.textContent = `Mendengarkan kata "${word}" (Putaran 1 dari 2)...`;
+      dom.repeatCounterBadge.textContent = "Putaran Suara: 1 / 1";
+      dom.audioStatusText.textContent = `Mendengarkan kata "${word}"...`;
       setSpeakerPulse(true);
 
-      const res1 = await playSoundTrackOnce(trackUrl, expectedToken, FALLBACK_BEAT_DURATION_MS);
+      const res = await playSoundTrackOnce(trackUrl, expectedToken, FALLBACK_BEAT_DURATION_MS);
       setSpeakerPulse(false);
-      if (res1.aborted || state.sessionToken !== expectedToken) return false;
-
-      if (!res1.ok) {
-        dom.audioStatusText.textContent = `Ketukan visual kata "${word}" (1/2)`;
-      }
-
-      // Jeda antar-putar (~1000ms)
-      const okPause1 = await waitWithToken(BETWEEN_REPEAT_DELAY_MS, expectedToken);
-      if (!okPause1) return false;
-
-      // Putaran 2
-      dom.repeatCounterBadge.textContent = "Putaran Suara: 2 / 2";
-      dom.audioStatusText.textContent = `Mendengarkan kata "${word}" (Putaran 2 dari 2)...`;
-      setSpeakerPulse(true);
-
-      const res2 = await playSoundTrackOnce(trackUrl, expectedToken, FALLBACK_BEAT_DURATION_MS);
-      setSpeakerPulse(false);
-      if (res2.aborted || state.sessionToken !== expectedToken) return false;
+      if (res.aborted || state.sessionToken !== expectedToken) return false;
 
       dom.btnReplayWord.disabled = false;
-      if (res2.ok) {
-        dom.audioStatusText.textContent = `Selesai 2x putaran untuk "${word}".`;
+      if (res.ok) {
+        dom.audioStatusText.textContent = `Selesai memutar kata "${word}".`;
       } else {
-        dom.audioStatusText.textContent = `Selesai ketukan visual 2x untuk "${word}".`;
+        dom.audioStatusText.textContent = `Ketukan visual selesai untuk kata "${word}".`;
       }
 
       return true;
@@ -1477,7 +1434,6 @@
     function startGameFromSetup() {
       const parsedNames = parseStudentNames(dom.studentNamesInput.value);
 
-      // Tolak mulai permainan jika belum ada siswa yang diinputkan
       if (parsedNames.length === 0) {
         triggerStudentValidationAlert();
         return;
@@ -1517,9 +1473,6 @@
       beginShuffleStudentStage();
     }
 
-    /**
-     * Mempersiapkan paket 6 kalimat untuk siswa yang terpilih.
-     */
     function prepareStudentTurn(studentName, autoStartImmediately = true) {
       state.currentStudent = studentName;
       state.turnSentences = buildSixSentencesForTurn();
@@ -1591,7 +1544,7 @@
         const candidate = state.allStudents[tick % state.allStudents.length];
         dom.rollingNameDisplay.textContent = candidate;
         tick += 1;
-      }, 85);
+      }, 75);
 
       safeTimeout(() => {
         if (state.sessionToken !== token) return;
@@ -1633,7 +1586,7 @@
 
     /**
      * =========================================================================
-     * 7. MODE 1: MEMBACA KALIMAT (KATA PER KATA 2X -> KALIMAT UTUH + TOMBOL SUARA)
+     * 7. MODE 1: MEMBACA KALIMAT (KATA PER KATA 1X -> KALIMAT UTUH + TOMBOL SUARA)
      * =========================================================================
      */
     async function startWordByWordSequence(startIdx = 0) {
@@ -1663,15 +1616,15 @@
         dom.currentWordText.textContent = word;
         triggerCenterCardPop();
 
-        const completedTwoRepeats = await playWordTwiceCycle(word, token);
-        if (!completedTwoRepeats || state.sessionToken !== token) return;
+        const completedOnce = await playWordOnceCycle(word, token);
+        if (!completedOnce || state.sessionToken !== token) return;
 
         if (i + 1 < sentenceObj.words.length) {
           dom.audioStatusText.textContent = "Bersiap ke kata berikutnya...";
           const okBetweenWords = await waitWithToken(BETWEEN_WORD_DELAY_MS, token);
           if (!okBetweenWords) return;
         } else {
-          const okBeforeSentence = await waitWithToken(850, token);
+          const okBeforeSentence = await waitWithToken(500, token);
           if (!okBeforeSentence) return;
         }
       }
@@ -1812,7 +1765,7 @@
       const token = state.sessionToken;
       const trackUrl = buildWordTrackUrl(tile.word);
       dom.scrambleAudioStatusText.textContent = `Mendengarkan kata "${tile.word}"...`;
-      const res = await playSoundTrackOnce(trackUrl, token, 450);
+      const res = await playSoundTrackOnce(trackUrl, token, 400);
       if (state.sessionToken === token) {
         dom.scrambleAudioStatusText.textContent = res.ok
           ? `Kata "${tile.word}" diputar.`
@@ -1923,10 +1876,6 @@
       }, AFTER_GRADE_DELAY_MS);
     }
 
-    /**
-     * Menentukan kategori akhir siswa setelah 6 kalimat (Lancar / Kurang Lancar / Tidak Lancar),
-     * menempatkan namanya ke panel Kiri atau Kanan, dan menampilkan kartu ringkasan giliran.
-     */
     function completeCurrentStudentTurn() {
       hardStopAllMediaAndTimers();
       state.stage = "turn_summary";
@@ -2016,7 +1965,7 @@
       let stageFraction = 0.2;
       if (state.stage === "word") {
         stageFraction = 0.5;
-        dom.stageLabelText.textContent = "Tahap 1: Dengarkan Kata (2x)";
+        dom.stageLabelText.textContent = "Tahap 1: Dengarkan Kata (1x)";
         dom.stageLabelText.className = "px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 font-semibold";
       } else if (state.stage === "sentence") {
         stageFraction = 0.9;
@@ -2067,7 +2016,6 @@
     }
 
     function renderSidePanels() {
-      // Panel Kiri: Lancar
       const lancarArr = state.studentCategoryRecords.lancar;
       dom.leftLancarBadge.textContent = `${lancarArr.length} siswa`;
       if (lancarArr.length === 0) {
@@ -2092,7 +2040,6 @@
           .join("");
       }
 
-      // Panel Kanan Atas: Tidak Lancar
       const tidakArr = state.studentCategoryRecords.tidak;
       dom.rightTidakBadge.textContent = `${tidakArr.length} siswa`;
       if (tidakArr.length === 0) {
@@ -2117,7 +2064,6 @@
           .join("");
       }
 
-      // Panel Kanan Bawah: Kurang Lancar
       const kurangArr = state.studentCategoryRecords.kurang;
       dom.rightKurangBadge.textContent = `${kurangArr.length} siswa`;
       if (kurangArr.length === 0) {
@@ -2139,9 +2085,6 @@
       }
     }
 
-    /**
-     * LAYAR AKHIR: REKAP SKOR & DAFTAR LENGKAP PER KATEGORI
-     */
     function showFinalEndScreen() {
       hardStopAllMediaAndTimers();
       state.stage = "finished";
@@ -2238,7 +2181,6 @@
       }
     });
 
-    // Mode 1 Listeners
     dom.btnReplayWord.addEventListener("click", () => {
       if (state.stage === "word" && !state.isTransitioning) {
         startWordByWordSequence(state.wordIndex);
@@ -2249,7 +2191,6 @@
       handleManualPlaySentenceAudio(dom.sentenceAudioStatusText);
     });
 
-    // Mode 2 (Scramble) Listeners via Delegasi Klik
     dom.scrambleBankZone.addEventListener("click", (e) => {
       const btn = e.target.closest('[data-action="pick-tile"]');
       if (btn) {
@@ -2270,19 +2211,16 @@
       handleManualPlaySentenceAudio(dom.scrambleAudioStatusText);
     });
 
-    // Student Turn Summary Listeners
     dom.btnNextStudentTurn.addEventListener("click", () => {
       beginShuffleStudentStage();
     });
 
     dom.btnFinishClassNow.addEventListener("click", showFinalEndScreen);
 
-    // Teacher Grading Listeners
     dom.btnGradeLancar.addEventListener("click", () => handleTeacherGrade("lancar"));
     dom.btnGradeKurang.addEventListener("click", () => handleTeacherGrade("kurang"));
     dom.btnGradeTidak.addEventListener("click", () => handleTeacherGrade("tidak"));
 
-    // End Screen Listeners
     dom.btnPlayAgainSameStudents.addEventListener("click", startGameFromSetup);
     dom.btnEditStudentsAfterEnd.addEventListener("click", returnToSetupScreen);
 
