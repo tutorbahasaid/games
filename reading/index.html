@@ -3,157 +3,132 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="BIPA Kids — Game belajar membaca, menyusun kalimat, dan susun huruf untuk anak." />
   <title>BIPA Kids — Game Belajar Membaca</title>
-
-  <!-- Tailwind CSS untuk tata letak responsif -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts ramah anak: Fredoka & Poppins -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
-
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>" />
   <style>
     :root {
       --font-display: 'Fredoka', ui-rounded, 'Segoe UI', sans-serif;
       --font-body: 'Poppins', system-ui, -apple-system, sans-serif;
+      --dur-fast: 160ms;
+      --dur-base: 300ms;
+      --dur-slow: 520ms;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
     }
-
     body {
       font-family: var(--font-body);
       background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 50%, #f0f9ff 100%);
-      min-height: 100vh;
-      color: #0f172a;
-      overflow-x: hidden;
+      min-height: 100vh; color: #0f172a; overflow-x: hidden;
     }
+    .font-display { font-family: var(--font-display); }
 
-    .font-display {
-      font-family: var(--font-display);
-    }
+    @keyframes floatCloud { 0%,100%{transform:translate(0,0)} 50%{transform:translate(14px,-6px)} }
+    .cloud-float { animation: floatCloud 7.5s ease-in-out infinite; }
+    .cloud-float-delayed { animation: floatCloud 9.5s ease-in-out 2s infinite; }
 
-    /* Animasi awan lembut di latar belakang */
-    @keyframes floatCloud {
-      0%, 100% {
-        transform: translateX(0px) translateY(0px);
-      }
-      50% {
-        transform: translateX(14px) translateY(-6px);
-      }
-    }
-
-    .cloud-float {
-      animation: floatCloud 7.5s ease-in-out infinite;
-    }
-
-    .cloud-float-delayed {
-      animation: floatCloud 9.5s ease-in-out 2s infinite;
-    }
-
-    /* Animasi denyut ikon pelantang suara */
     @keyframes speakerPulse {
-      0% {
-        transform: scale(1);
-        box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.45);
-      }
-      70% {
-        transform: scale(1.12);
-        box-shadow: 0 0 0 18px rgba(2, 132, 199, 0);
-      }
-      100% {
-        transform: scale(1);
-        box-shadow: 0 0 0 0 rgba(2, 132, 199, 0);
-      }
+      0%{transform:scale(1);box-shadow:0 0 0 0 rgba(2,132,199,.45)}
+      70%{transform:scale(1.12);box-shadow:0 0 0 18px rgba(2,132,199,0)}
+      100%{transform:scale(1);box-shadow:0 0 0 0 rgba(2,132,199,0)}
     }
+    .speaker-active { animation: speakerPulse 1s infinite; }
 
-    .speaker-active {
-      animation: speakerPulse 1s infinite;
-    }
+    @keyframes popIn { 0%{opacity:0;transform:scale(.94) translateY(10px)} 100%{opacity:1;transform:scale(1) translateY(0)} }
+    .pop-in { animation: popIn .3s var(--ease-out) forwards; }
 
-    /* Animasi kartu muncul */
-    @keyframes popIn {
-      0% {
-        opacity: 0;
-        transform: scale(0.94) translateY(10px);
-      }
-      100% {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-      }
-    }
+    @keyframes slotBounce { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+    .rolling-active { animation: slotBounce .18s ease-in-out infinite; }
 
-    .pop-in {
-      animation: popIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    /* Animasi rolling/slot acak nama siswa */
-    @keyframes slotBounce {
-      0%, 100% {
-        transform: scale(1);
-      }
-      50% {
-        transform: scale(1.04);
-      }
-    }
-
-    .rolling-active {
-      animation: slotBounce 0.18s ease-in-out infinite;
-    }
-
-    /* Animasi getar lembut saat susunan kalimat belum tepat */
     @keyframes gentleShake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-6px); }
-      40% { transform: translateX(6px); }
-      60% { transform: translateX(-4px); }
-      80% { transform: translateX(4px); }
+      0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)}
+      60%{transform:translateX(-4px)} 80%{transform:translateX(4px)}
     }
+    .shake-gentle { animation: gentleShake .4s ease-in-out; }
 
-    .shake-gentle {
-      animation: gentleShake 0.4s ease-in-out;
-    }
-
-    /* Animasi melayang notifikasi skor */
     @keyframes floatScore {
-      0% {
-        opacity: 0;
-        transform: translateY(8px) scale(0.9);
-      }
-      20% {
-        opacity: 1;
-        transform: translateY(0px) scale(1.05);
-      }
-      85% {
-        opacity: 1;
-        transform: translateY(-10px) scale(1);
-      }
-      100% {
-        opacity: 0;
-        transform: translateY(-18px) scale(0.96);
-      }
+      0%{opacity:0;transform:translateY(8px) scale(.9)} 20%{opacity:1;transform:translateY(0) scale(1.05)}
+      85%{opacity:1;transform:translateY(-10px) scale(1)} 100%{opacity:0;transform:translateY(-18px) scale(.96)}
+    }
+    .score-toast-anim { animation: floatScore 1.2s ease-out forwards; }
+
+    .btn-tactile { transition: transform .14s ease, box-shadow .14s ease, filter .14s ease; }
+    .btn-tactile:hover:not(:disabled) { filter: brightness(1.03); transform: translateY(-2px); }
+    .btn-tactile:active:not(:disabled) { transform: translateY(2px); }
+
+    /* ============================================================
+       ANIMASI MODE HURUF (A1–A10)
+       ============================================================ */
+    @keyframes letterJitter {
+      0%,100%{transform:rotate(-3deg) translateY(0)}
+      50%{transform:rotate(3deg) translateY(-2px)}
+    }
+    .letter-rolling {
+      animation: letterJitter .14s ease-in-out infinite;
+      background: linear-gradient(180deg,#fde68a,#fbbf24) !important;
+      border-color:#f59e0b !important;
+    }
+    @keyframes letterDealIn {
+      0%{opacity:0;transform:translateY(24px) rotate(-8deg) scale(.7)}
+      100%{opacity:1;transform:translateY(0) rotate(0) scale(1)}
+    }
+    @keyframes letterSettledPop {
+      0%{transform:scale(.85)}
+      60%{transform:scale(1.12)}
+      100%{transform:scale(1)}
+    }
+    .letter-settled { animation: letterSettledPop .32s var(--ease-spring); }
+
+    @keyframes slotPulseIdle {
+      0%,100%{box-shadow:0 0 0 0 rgba(14,165,233,.45)}
+      50%{box-shadow:0 0 0 8px rgba(14,165,233,0)}
+    }
+    .slot-idle-pulse { animation: slotPulseIdle 1.6s var(--ease-in-out) infinite; }
+
+    @keyframes letterWave {
+      0%,100%{transform:translateY(0)}
+      50%{transform:translateY(-10px)}
     }
 
-    .score-toast-anim {
-      animation: floatScore 1.2s ease-out forwards;
+    @keyframes hintSparkle {
+      0%,100%{filter:brightness(1)}
+      40%{filter:brightness(1.6)}
     }
+    .hint-sparkle { animation: hintSparkle .7s ease-out; }
 
-    /* Tombol taktil ramah anak */
-    .btn-tactile {
-      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    /* ============================================================
+       ANIMASI MODE KALIMAT (B1–B9)
+       ============================================================ */
+    @keyframes scrambleZoneArmed {
+      0%{box-shadow:0 0 0 0 rgba(16,185,129,0)}
+      100%{box-shadow:0 0 0 6px rgba(16,185,129,.18)}
     }
+    .zone-armed { animation: scrambleZoneArmed .2s ease-out forwards; }
 
-    .btn-tactile:hover:not(:disabled) {
-      filter: brightness(1.03);
-      transform: translateY(-2px);
+    /* Grade button suggestion pulse */
+    @keyframes gradeSuggestPulse {
+      0%,100%{box-shadow:0 0 0 0 rgba(59,130,246,.55)}
+      50%{box-shadow:0 0 0 10px rgba(59,130,246,0)}
     }
+    .grade-suggested { animation: gradeSuggestPulse 1.2s ease-in-out infinite; }
 
-    .btn-tactile:active:not(:disabled) {
-      transform: translateY(2px);
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
     }
   </style>
 </head>
 <body class="relative flex flex-col justify-between min-h-screen">
 
-  <!-- Dekorasi Awan Latar Belakang -->
   <div class="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true">
     <svg class="cloud-float absolute top-6 left-4 w-28 sm:w-36 text-white/80" viewBox="0 0 120 64" fill="currentColor">
       <path d="M28 54h66a16 16 0 0 0 2.2-31.9A24 24 0 0 0 49.5 10 20 20 0 0 0 28 28a13 13 0 0 0 0 26z"/>
@@ -163,12 +138,9 @@
     </svg>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- HEADER APLIKASI                                                       -->
-  <!-- ===================================================================== -->
+  <!-- HEADER -->
   <header class="relative z-10 w-full max-w-7xl mx-auto px-3 sm:px-6 pt-3 sm:pt-5">
     <div class="flex flex-wrap items-center justify-between gap-3 bg-white/95 backdrop-blur rounded-3xl px-4 py-3 sm:px-6 sm:py-3.5 shadow-md border-2 border-sky-200">
-      <!-- Identitas Game -->
       <div class="flex items-center gap-3">
         <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-sky-500 text-white flex items-center justify-center shadow-sm shrink-0">
           <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -176,864 +148,415 @@
           </svg>
         </div>
         <div>
-          <h1 class="font-display text-lg sm:text-xl font-bold text-sky-900 leading-tight">
-            BIPA Kids — Belajar Membaca
-          </h1>
-          <p id="headerSubtitle" class="text-xs sm:text-sm font-semibold text-sky-600">
-            Topik: Hobi &amp; Kegiatan Sehari-hari + Jam
-          </p>
+          <h1 class="font-display text-lg sm:text-xl font-bold text-sky-900 leading-tight">BIPA Kids — Belajar Membaca</h1>
+          <p class="text-xs sm:text-sm font-semibold text-sky-600">Topik: Hobi &amp; Kegiatan Sehari-hari + Jam</p>
         </div>
       </div>
-
-      <!-- Kontrol Kanan: Tombol Ulangi & Papan Skor Kelas -->
       <div class="flex items-center gap-2.5 sm:gap-3 ml-auto">
-        <button
-          id="btnBackToSetup"
-          type="button"
-          class="hidden btn-tactile px-3.5 py-2 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs sm:text-sm font-semibold border border-sky-300 cursor-pointer"
-        >
+        <button id="btnBackToSetup" type="button" class="hidden btn-tactile px-3.5 py-2 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs sm:text-sm font-semibold border border-sky-300 cursor-pointer">
           Atur Nama / Ulangi
         </button>
-
         <div class="relative bg-amber-50 border-2 border-amber-300 rounded-2xl px-3.5 py-1.5 sm:px-4 sm:py-2 text-right shadow-sm">
-          <div class="text-[11px] sm:text-xs font-bold text-amber-700 uppercase tracking-wide">
-            Skor Kelas
-          </div>
-          <div id="scoreDisplay" class="font-display text-xl sm:text-2xl font-bold text-amber-600 leading-none">
-            0
-          </div>
-          <div
-            id="scoreToast"
-            class="hidden absolute -bottom-8 right-1 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-bold shadow whitespace-nowrap pointer-events-none"
-          >
-            +100 Poin!
-          </div>
+          <div class="text-[11px] sm:text-xs font-bold text-amber-700 uppercase tracking-wide">Skor Kelas</div>
+          <div id="scoreDisplay" class="font-display text-xl sm:text-2xl font-bold text-amber-600 leading-none">0</div>
+          <div id="scoreToast" class="hidden absolute -bottom-8 right-1 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-bold shadow whitespace-nowrap pointer-events-none">+100 Poin!</div>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- ===================================================================== -->
-  <!-- KONTEN UTAMA                                                          -->
-  <!-- ===================================================================== -->
   <main class="relative z-10 flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col justify-center">
 
-    <!-- =================================================================== -->
-    <!-- LAYAR 1: INPUT NAMA SISWA & PENGATURAN AWAL                         -->
-    <!-- =================================================================== -->
+    <!-- SETUP SCREEN -->
     <section id="setupScreen" class="pop-in w-full max-w-3xl mx-auto bg-white rounded-[2rem] shadow-xl border-4 border-sky-200 p-5 sm:p-8">
       <div class="text-center mb-6">
-        <span class="inline-block px-3.5 py-1 rounded-full bg-sky-100 text-sky-700 text-xs sm:text-sm font-bold mb-2">
-          Persiapan Kelas BIPA Anak (6 Kalimat / Siswa)
-        </span>
-        <h2 class="font-display text-2xl sm:text-3xl font-bold text-sky-900">
-          Pengaturan Sesi &amp; Daftar Siswa
-        </h2>
-        <p class="text-xs sm:text-sm text-slate-600 mt-1">
-          Pilih mode permainan dan masukkan daftar nama siswa terlebih dahulu. Setiap siswa akan mengerjakan <strong>6 kalimat</strong>.
-        </p>
+        <span class="inline-block px-3.5 py-1 rounded-full bg-sky-100 text-sky-700 text-xs sm:text-sm font-bold mb-2">Persiapan Kelas BIPA Anak (6 Item / Siswa)</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-sky-900">Pengaturan Sesi &amp; Daftar Siswa</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">Pilih mode permainan dan masukkan daftar nama siswa. Setiap siswa mengerjakan <strong>6 item</strong>.</p>
       </div>
 
-      <!-- Pilihan Mode Permainan -->
       <div class="mb-5 bg-indigo-50/70 rounded-2xl p-4 border border-indigo-200">
-        <span class="block text-xs sm:text-sm font-bold text-indigo-950 mb-2">
-          Pilih Mode Permainan:
-        </span>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <span class="block text-xs sm:text-sm font-bold text-indigo-950 mb-2">Pilih Mode Permainan:</span>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <label class="flex items-start gap-3 bg-white p-3.5 rounded-xl border-2 border-indigo-200 cursor-pointer has-[:checked]:border-sky-500 has-[:checked]:bg-sky-50/70 transition">
             <input type="radio" name="gameMode" value="reading" checked class="mt-1 w-4 h-4 accent-sky-600" />
             <div>
-              <div class="font-display text-sm sm:text-base font-bold text-sky-900">
-                1. Membaca Kalimat
-              </div>
-              <div class="text-[11px] sm:text-xs text-slate-600 leading-snug mt-0.5">
-                Kata muncul satu per satu (suara 1x), lalu kalimat utuh tampil untuk dibaca siswa.
-              </div>
+              <div class="font-display text-sm sm:text-base font-bold text-sky-900">1. Membaca Kalimat</div>
+              <div class="text-[11px] sm:text-xs text-slate-600 leading-snug mt-0.5">Kata muncul satu per satu (suara 1x), lalu kalimat utuh dibaca siswa.</div>
             </div>
           </label>
-
           <label class="flex items-start gap-3 bg-white p-3.5 rounded-xl border-2 border-indigo-200 cursor-pointer has-[:checked]:border-violet-500 has-[:checked]:bg-violet-50/70 transition">
             <input type="radio" name="gameMode" value="scramble" class="mt-1 w-4 h-4 accent-violet-600" />
             <div>
-              <div class="font-display text-sm sm:text-base font-bold text-violet-900">
-                2. Menyusun Kalimat Acak
-              </div>
-              <div class="text-[11px] sm:text-xs text-slate-600 leading-snug mt-0.5">
-                Siswa mengklik kartu kata acak (bersuara) untuk menyusun kalimat yang tepat.
-              </div>
+              <div class="font-display text-sm sm:text-base font-bold text-violet-900">2. Menyusun Kalimat</div>
+              <div class="text-[11px] sm:text-xs text-slate-600 leading-snug mt-0.5">Klik kartu kata acak untuk menyusun kalimat yang tepat.</div>
+            </div>
+          </label>
+          <label class="flex items-start gap-3 bg-white p-3.5 rounded-xl border-2 border-indigo-200 cursor-pointer has-[:checked]:border-fuchsia-500 has-[:checked]:bg-fuchsia-50/70 transition">
+            <input type="radio" name="gameMode" value="letters" class="mt-1 w-4 h-4 accent-fuchsia-600" />
+            <div>
+              <div class="font-display text-sm sm:text-base font-bold text-fuchsia-900">3. Susun Huruf Kata</div>
+              <div class="text-[11px] sm:text-xs text-slate-600 leading-snug mt-0.5">Acak huruf dari bank kata aset — susun jadi kata yang benar.</div>
             </div>
           </label>
         </div>
       </div>
 
-      <!-- Area Input Nama Siswa -->
       <div class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <label for="studentNamesInput" class="text-xs sm:text-sm font-bold text-slate-700">
-            Daftar Nama Siswa <span class="text-rose-600">*</span> (Wajib diisi minimal 1 nama):
-          </label>
+          <label for="studentNamesInput" class="text-xs sm:text-sm font-bold text-slate-700">Daftar Nama Siswa <span class="text-rose-600">*</span> (Wajib minimal 1 nama):</label>
           <div class="flex items-center gap-2">
-            <button
-              id="btnFillSampleNames"
-              type="button"
-              class="btn-tactile px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold border border-amber-300 cursor-pointer"
-            >
-              Isi Contoh Nama
-            </button>
-            <button
-              id="btnClearNames"
-              type="button"
-              class="btn-tactile px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300 cursor-pointer"
-            >
-              Hapus
-            </button>
+            <button id="btnFillSampleNames" type="button" class="btn-tactile px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold border border-amber-300 cursor-pointer">Isi Contoh Nama</button>
+            <button id="btnClearNames" type="button" class="btn-tactile px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300 cursor-pointer">Hapus</button>
           </div>
         </div>
-
-        <textarea
-          id="studentNamesInput"
-          rows="4"
-          placeholder="Ketik nama siswa (satu nama per baris atau pisahkan dengan koma)&#10;Contoh:&#10;Rina&#10;Budi&#10;Siti&#10;Andi&#10;Maya"
-          class="w-full rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none p-3.5 text-sm sm:text-base text-slate-800 bg-sky-50/40 transition"
-        ></textarea>
-
-        <!-- Pesan Peringatan Jika Belum Ada Nama Siswa -->
-        <div
-          id="studentValidationAlert"
-          class="hidden rounded-2xl bg-rose-50 border-2 border-rose-300 px-4 py-2.5 text-xs sm:text-sm font-bold text-rose-700"
-          role="alert"
-        >
-          Permainan belum bisa dimulai! Silakan masukkan minimal satu nama siswa terlebih dahulu.
-        </div>
-
-        <!-- Pratinjau Chip Nama Siswa -->
+        <textarea id="studentNamesInput" rows="4" placeholder="Ketik nama siswa (satu nama per baris atau pisahkan dengan koma)&#10;Contoh:&#10;Rina&#10;Budi&#10;Siti&#10;Andi&#10;Maya" class="w-full rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none p-3.5 text-sm sm:text-base text-slate-800 bg-sky-50/40 transition"></textarea>
+        <div id="studentValidationAlert" class="hidden rounded-2xl bg-rose-50 border-2 border-rose-300 px-4 py-2.5 text-xs sm:text-sm font-bold text-rose-700" role="alert">Permainan belum bisa dimulai! Silakan masukkan minimal satu nama siswa.</div>
         <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
           <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-2">
-            <span>Pratinjau Siswa yang Akan Bergiliran (6 Kalimat / Siswa):</span>
+            <span>Pratinjau Siswa (6 item / siswa):</span>
             <span id="previewStudentCount" class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">0 siswa</span>
           </div>
           <div id="previewStudentChips" class="flex flex-wrap gap-1.5 min-h-[28px] items-center">
-            <span class="text-xs text-slate-400 italic">Belum ada nama siswa diinputkan...</span>
+            <span class="text-xs text-slate-400 italic">Belum ada nama siswa...</span>
           </div>
         </div>
       </div>
 
-      <!-- Pilihan Urutan Kalimat -->
       <div class="mt-4 bg-sky-50/80 rounded-2xl p-4 border border-sky-200">
-        <span class="block text-xs sm:text-sm font-bold text-sky-900 mb-2">
-          Urutan 6 Kalimat per Giliran Siswa (dari Bank 11 Kalimat):
-        </span>
+        <span class="block text-xs sm:text-sm font-bold text-sky-900 mb-2">Urutan 6 Item per Giliran Siswa:</span>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <label class="flex items-center gap-2.5 bg-white p-3 rounded-xl border-2 border-sky-200 cursor-pointer has-[:checked]:border-sky-500 has-[:checked]:bg-sky-50">
             <input type="radio" name="sentenceOrder" value="random" checked class="w-4 h-4 accent-sky-600" />
             <div>
               <div class="text-xs sm:text-sm font-bold text-slate-800">Acak Tanpa Pengulangan</div>
-              <div class="text-[11px] text-slate-500">Memilih 6 kalimat acak berbeda tiap giliran</div>
+              <div class="text-[11px] text-slate-500">Pilih acak tiap giliran</div>
             </div>
           </label>
-
           <label class="flex items-center gap-2.5 bg-white p-3 rounded-xl border-2 border-sky-200 cursor-pointer has-[:checked]:border-sky-500 has-[:checked]:bg-sky-50">
             <input type="radio" name="sentenceOrder" value="sequential" class="w-4 h-4 accent-sky-600" />
             <div>
-              <div class="text-xs sm:text-sm font-bold text-slate-800">Berurutan (Nomor 1 s.d. 6)</div>
-              <div class="text-[11px] text-slate-500">Mengambil 6 kalimat pertama secara urut</div>
+              <div class="text-xs sm:text-sm font-bold text-slate-800">Berurutan (No. 1 s.d. 6)</div>
+              <div class="text-[11px] text-slate-500">Ambil 6 item pertama urut</div>
             </div>
           </label>
         </div>
       </div>
 
-      <!-- Panduan Suara Singkat -->
       <div class="mt-4 rounded-2xl bg-amber-50/90 border border-amber-200 px-4 py-3 text-xs text-amber-900">
-        <div class="font-bold mb-0.5">Panduan Suara Kelas:</div>
+        <div class="font-bold mb-0.5">Panduan Singkat:</div>
         <ul class="list-disc list-inside space-y-0.5 text-[11px] sm:text-xs text-amber-800">
-          <li>Setiap kata diputar <strong>1 kali</strong> secara berurutan agar cepat pada mode membaca.</li>
-          <li>Tekan tombol <strong>"Dengarkan Kalimat Lagi"</strong> kapan saja untuk memutar ulang kalimat penuh.</li>
+          <li>Mode Baca: setiap kata diputar 1x berurutan, lalu kalimat utuh dibaca siswa.</li>
+          <li>Mode Kalimat &amp; Huruf: kartu bisa diklik untuk dipindah/dilepas. Gunakan tombol "Dengarkan" bila perlu.</li>
         </ul>
       </div>
 
-      <!-- Tombol Mulai Permainan -->
       <div class="mt-6 text-center">
-        <button
-          id="btnStartGame"
-          type="button"
-          class="btn-tactile w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-display text-xl font-bold shadow-lg border-b-4 border-emerald-700 cursor-pointer"
-        >
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
+        <button id="btnStartGame" type="button" class="btn-tactile w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-display text-xl font-bold shadow-lg border-b-4 border-emerald-700 cursor-pointer">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
           Mulai Permainan
         </button>
       </div>
     </section>
 
-    <!-- =================================================================== -->
-    <!-- LAYAR 2: TATA LETAK UTAMA 3 KOLOM RESPONSIF                         -->
-    <!-- =================================================================== -->
+    <!-- MAIN GAME LAYOUT -->
     <section id="mainGameLayout" class="hidden w-full grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
 
-      <!-- ================================================================= -->
-      <!-- PANEL KIRI: DAFTAR SISWA "LANCAR"                                 -->
-      <!-- ================================================================= -->
       <aside class="order-2 lg:order-1 lg:col-span-3 bg-white/95 rounded-3xl p-4 shadow-lg border-2 border-emerald-300">
         <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b-2 border-emerald-100">
-          <div class="flex items-center gap-2">
-            <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 shrink-0"></span>
-            <h3 class="font-display text-base sm:text-lg font-bold text-emerald-800">
-              Lancar
-            </h3>
-          </div>
-          <span id="leftLancarBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
-            0 siswa
-          </span>
+          <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-emerald-500 shrink-0"></span><h3 class="font-display text-base sm:text-lg font-bold text-emerald-800">Lancar</h3></div>
+          <span id="leftLancarBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">0 siswa</span>
         </div>
-
-        <div id="leftLancarList" class="space-y-2.5 max-h-[360px] lg:max-h-[540px] overflow-y-auto pr-1">
-          <p class="text-xs text-slate-400 italic text-center py-6">
-            Belum ada siswa di daftar Lancar.
-          </p>
-        </div>
+        <div id="leftLancarList" class="space-y-2.5 max-h-[360px] lg:max-h-[540px] overflow-y-auto pr-1"><p class="text-xs text-slate-400 italic text-center py-6">Belum ada siswa di daftar Lancar.</p></div>
       </aside>
 
-      <!-- ================================================================= -->
-      <!-- PANEL TENGAH: AREA UTAMA PERMAINAN                                -->
-      <!-- ================================================================= -->
       <div class="order-1 lg:order-2 lg:col-span-6 flex flex-col gap-4">
-
-        <!-- Bilah Progres 6 Kalimat Siswa & Info Mode -->
         <div class="bg-white/95 rounded-2xl px-4 py-3 shadow-sm border border-sky-200">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-sky-900 mb-2">
             <div class="flex items-center gap-2">
-              <span id="sentenceCounterText">Kalimat 1 / 6</span>
-              <span id="modeBadge" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-bold">
-                Mode: Membaca
-              </span>
+              <span id="sentenceCounterText">Item 1 / 6</span>
+              <span id="modeBadge" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-bold">Mode: Membaca</span>
             </div>
-            <span id="topicBadge" class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 text-xs">
-              Topik: Hobi
-            </span>
+            <span id="topicBadge" class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 text-xs">Topik: Hobi</span>
           </div>
-
           <div class="w-full h-3 bg-sky-100 rounded-full overflow-hidden p-0.5 border border-sky-200">
-            <div
-              id="progressBarFill"
-              class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full transition-all duration-500 ease-out"
-              style="width: 16%;"
-            ></div>
+            <div id="progressBarFill" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full transition-all duration-500 ease-out" style="width:16%;"></div>
           </div>
-
           <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 pt-2 border-t border-slate-100 text-xs">
             <div class="flex items-center gap-1.5">
               <span class="text-slate-500 font-medium">Giliran Siswa:</span>
-              <span id="activeStudentPill" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">
-                Mengacak...
-              </span>
-              <span id="studentTurnScorePill" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">
-                0 poin
-              </span>
+              <span id="activeStudentPill" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Mengacak...</span>
+              <span id="studentTurnScorePill" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">0 poin</span>
             </div>
-            <span id="stageLabelText" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-semibold">
-              Acak Nama Siswa
-            </span>
+            <span id="stageLabelText" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-semibold">Acak Nama Siswa</span>
           </div>
         </div>
 
-        <!-- KARTU UTAMA TENGAH -->
-        <div
-          id="mainCenterCard"
-          class="pop-in w-full bg-white rounded-[2rem] shadow-xl border-4 border-sky-200 px-5 py-7 sm:px-8 sm:py-9 min-h-[320px] sm:min-h-[360px] flex flex-col items-center justify-center text-center transition-colors duration-300"
-        >
+        <div id="mainCenterCard" class="pop-in w-full bg-white rounded-[2rem] shadow-xl border-4 border-sky-200 px-5 py-7 sm:px-8 sm:py-9 min-h-[320px] sm:min-h-[360px] flex flex-col items-center justify-center text-center transition-colors duration-300">
 
-          <!-- ============================================================= -->
-          <!-- TAMPILAN A: ACAK NAMA SISWA & PENGUMUMAN SISWA MAJU           -->
-          <!-- ============================================================= -->
+          <!-- SHUFFLE STAGE -->
           <div id="shuffleStageView" class="w-full flex flex-col items-center justify-center gap-5">
-            <span id="shuffleStatusBadge" class="px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs sm:text-sm font-bold border border-amber-300">
-              Mengacak Nama Siswa yang Maju...
-            </span>
-
-            <div
-              id="rollingNameBox"
-              class="rolling-active w-full max-w-md bg-gradient-to-b from-sky-50 to-amber-50 border-4 border-amber-300 rounded-3xl px-6 py-6 shadow-inner"
-            >
-              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
-                Siswa Maju (Kuota 6 Kalimat)
-              </div>
-              <div
-                id="rollingNameDisplay"
-                class="font-display text-4xl sm:text-5xl font-bold text-sky-900 break-words"
-              >
-                ...
-              </div>
+            <span id="shuffleStatusBadge" class="px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs sm:text-sm font-bold border border-amber-300">Mengacak Nama Siswa yang Maju...</span>
+            <div id="rollingNameBox" class="rolling-active w-full max-w-md bg-gradient-to-b from-sky-50 to-amber-50 border-4 border-amber-300 rounded-3xl px-6 py-6 shadow-inner">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Siswa Maju (Kuota 6 Item)</div>
+              <div id="rollingNameDisplay" class="font-display text-4xl sm:text-5xl font-bold text-sky-900 break-words">...</div>
             </div>
-
-            <p id="shuffleInstructionText" class="text-sm sm:text-base font-medium text-slate-600 max-w-md">
-              Siap-siap! Nama sedang diacak...
-            </p>
-
+            <p id="shuffleInstructionText" class="text-sm sm:text-base font-medium text-slate-600 max-w-md">Siap-siap! Nama sedang diacak...</p>
             <div id="shuffleActionButtons" class="hidden flex flex-wrap items-center justify-center gap-3">
-              <button
-                id="btnStartWordsNow"
-                type="button"
-                class="btn-tactile inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-display text-lg font-bold shadow-md border-b-4 border-sky-700 cursor-pointer"
-              >
-                Mulai Latihan
-              </button>
-
-              <button
-                id="btnReshuffleStudent"
-                type="button"
-                class="btn-tactile inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold border border-slate-300 cursor-pointer"
-              >
-                Acak Ulang
-              </button>
+              <button id="btnStartWordsNow" type="button" class="btn-tactile inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-display text-lg font-bold shadow-md border-b-4 border-sky-700 cursor-pointer">Mulai Latihan</button>
+              <button id="btnReshuffleStudent" type="button" class="btn-tactile inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold border border-slate-300 cursor-pointer">Acak Ulang</button>
             </div>
           </div>
 
-          <!-- ============================================================= -->
-          <!-- TAMPILAN B: MODE 1 TAHAP 1 — KATA PER KATA (SUARA 1X)        -->
-          <!-- ============================================================= -->
+          <!-- WORD STAGE (MODE 1) -->
           <div id="wordStageView" class="hidden w-full flex flex-col items-center justify-center gap-4">
             <div class="flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm font-semibold text-sky-700 bg-sky-50 px-3.5 py-1 rounded-full border border-sky-200">
-              <span id="wordPositionBadge">Kata 1 dari 5</span>
-              <span>•</span>
-              <span id="repeatCounterBadge">Putaran Suara: 1 / 1</span>
+              <span id="wordPositionBadge">Kata 1 dari 5</span><span>•</span><span id="repeatCounterBadge">Putaran Suara: 1 / 1</span>
             </div>
-
-            <div
-              id="speakerIconBox"
-              class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center border-2 border-sky-300 transition-colors"
-              aria-label="Indikator suara kata"
-            >
-              <svg class="w-9 h-9 sm:w-11 sm:h-11" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-              </svg>
+            <div id="speakerIconBox" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center border-2 border-sky-300 transition-colors" aria-label="Indikator suara kata">
+              <svg class="w-9 h-9 sm:w-11 sm:h-11" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
             </div>
-
-            <div
-              id="currentWordText"
-              class="font-display text-[58px] sm:text-[76px] leading-none font-bold text-slate-800 tracking-wide select-none break-words my-1"
-            >
-              Saya
-            </div>
-
-            <p id="audioStatusText" class="text-xs sm:text-sm font-medium text-slate-500 min-h-[20px]">
-              Mendengarkan kata "Saya"...
-            </p>
-
-            <button
-              id="btnReplayWord"
-              type="button"
-              class="btn-tactile inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white text-xs sm:text-sm font-bold shadow-md cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-              </svg>
+            <div id="currentWordText" class="font-display text-[58px] sm:text-[76px] leading-none font-bold text-slate-800 tracking-wide select-none break-words my-1">Saya</div>
+            <p id="audioStatusText" class="text-xs sm:text-sm font-medium text-slate-500 min-h-[20px]">Mendengarkan kata "Saya"...</p>
+            <button id="btnReplayWord" type="button" class="btn-tactile inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white text-xs sm:text-sm font-bold shadow-md cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
               Putar Ulang Kata
             </button>
           </div>
 
-          <!-- ============================================================= -->
-          <!-- TAMPILAN C: MODE 1 TAHAP 2 — MEMBACA KALIMAT UTUH             -->
-          <!-- ============================================================= -->
+          <!-- SENTENCE STAGE (MODE 1) -->
           <div id="sentenceStageView" class="hidden w-full flex flex-col items-center justify-center gap-4">
-            <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-bold border border-emerald-300">
-              Giliran <span id="sentenceStudentName" class="underline mx-1">Siswa</span> Membaca Kalimat Utuh!
-            </span>
-
-            <div
-              id="fullSentenceText"
-              class="font-display text-3xl sm:text-5xl font-bold text-slate-800 leading-snug max-w-2xl my-1"
-            >
-              Saya suka membaca buku cerita.
-            </div>
-
-            <!-- Tombol Suara Kalimat Manual: "Dengarkan Kalimat Lagi" -->
+            <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-bold border border-emerald-300">Giliran <span id="sentenceStudentName" class="underline mx-1">Siswa</span> Membaca Kalimat Utuh!</span>
+            <div id="fullSentenceText" class="font-display text-3xl sm:text-5xl font-bold text-slate-800 leading-snug max-w-2xl my-1">Saya suka membaca buku cerita.</div>
             <div class="flex flex-col items-center gap-1.5 mt-1">
-              <button
-                id="btnListenSentenceAgain"
-                type="button"
-                class="btn-tactile inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs sm:text-sm font-bold shadow-md border-b-4 border-indigo-700 cursor-pointer"
-              >
-                <svg id="sentenceSpeakerSvg" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-                </svg>
+              <button id="btnListenSentenceAgain" type="button" class="btn-tactile inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs sm:text-sm font-bold shadow-md border-b-4 border-indigo-700 cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
                 <span>Dengarkan Kalimat Lagi</span>
               </button>
-              <span id="sentenceAudioStatusText" class="text-[11px] sm:text-xs font-medium text-slate-500 min-h-[18px]">
-                Klik tombol di atas jika siswa perlu mendengar contoh kalimat.
-              </span>
+              <span id="sentenceAudioStatusText" class="text-[11px] sm:text-xs font-medium text-slate-500 min-h-[18px]">Klik tombol di atas jika perlu mendengar contoh kalimat.</span>
             </div>
           </div>
 
-          <!-- ============================================================= -->
-          <!-- TAMPILAN D: MODE 2 — MENYUSUN KALIMAT ACAK (SENTENCE SCRAMBLE)-->
-          <!-- ============================================================= -->
+          <!-- SCRAMBLE STAGE (MODE 2) -->
           <div id="scrambleStageView" class="hidden w-full flex flex-col items-center justify-center gap-4">
             <div class="flex flex-wrap items-center justify-center gap-2">
-              <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-violet-100 text-violet-800 text-xs sm:text-sm font-bold border border-violet-300">
-                Susun Kata Menjadi Kalimat — <span id="scrambleStudentName" class="underline ml-1">Siswa</span>
-              </span>
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-violet-100 text-violet-800 text-xs sm:text-sm font-bold border border-violet-300">Susun Kata — <span id="scrambleStudentName" class="underline ml-1">Siswa</span></span>
             </div>
-
-            <!-- Area Jawaban (Slot Susunan Kalimat Siswa) -->
             <div class="w-full">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                Susunan Kalimatmu (Klik kata di bawah untuk menyusun, klik kata di sini untuk melepas):
-              </div>
-              <div
-                id="scrambleAnswerZone"
-                class="w-full min-h-[76px] rounded-2xl bg-sky-50/90 border-2 border-dashed border-sky-400 p-3 flex flex-wrap items-center justify-center gap-2 transition-colors"
-              >
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Susunan Kalimatmu (klik kata untuk melepas):</div>
+              <div id="scrambleAnswerZone" class="w-full min-h-[76px] rounded-2xl bg-sky-50/90 border-2 border-dashed border-sky-400 p-3 flex flex-wrap items-center justify-center gap-2 transition-colors">
                 <span class="text-xs sm:text-sm text-slate-400 italic">Klik kartu kata acak di bawah...</span>
               </div>
             </div>
-
-            <!-- Area Bank Kata Acak -->
             <div class="w-full">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                Pilihan Kata Acak (Bersuara saat diklik):
-              </div>
-              <div
-                id="scrambleBankZone"
-                class="w-full min-h-[68px] rounded-2xl bg-amber-50/70 border-2 border-amber-200 p-3 flex flex-wrap items-center justify-center gap-2.5"
-              ></div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Pilihan Kata Acak (bersuara saat diklik):</div>
+              <div id="scrambleBankZone" class="w-full min-h-[68px] rounded-2xl bg-amber-50/70 border-2 border-amber-200 p-3 flex flex-wrap items-center justify-center gap-2.5"></div>
             </div>
-
-            <!-- Umpan Balik Pemeriksaan Susunan -->
-            <div
-              id="scrambleFeedbackBanner"
-              class="hidden w-full rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold border"
-            ></div>
-
-            <!-- Tombol Aksi Mode Menyusun Kalimat -->
+            <div id="scrambleFeedbackBanner" class="hidden w-full rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold border"></div>
             <div class="flex flex-wrap items-center justify-center gap-2.5 mt-1">
-              <button
-                id="btnCheckScramble"
-                type="button"
-                class="btn-tactile inline-flex items-center gap-1.5 px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow-md border-b-4 border-emerald-700 cursor-pointer"
-              >
-                Periksa Jawaban
-              </button>
-
-              <button
-                id="btnResetScramble"
-                type="button"
-                class="btn-tactile inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold border border-slate-300 cursor-pointer"
-              >
-                Reset Susunan
-              </button>
-
-              <button
-                id="btnListenSentenceScramble"
-                type="button"
-                class="btn-tactile inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs sm:text-sm font-bold shadow-md border-b-4 border-indigo-700 cursor-pointer"
-              >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-                </svg>
-                Dengarkan Kalimat Lagi
+              <button id="btnCheckScramble" type="button" class="btn-tactile inline-flex items-center gap-1.5 px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow-md border-b-4 border-emerald-700 cursor-pointer">Periksa Jawaban</button>
+              <button id="btnResetScramble" type="button" class="btn-tactile inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold border border-slate-300 cursor-pointer">Reset Susunan</button>
+              <button id="btnListenSentenceScramble" type="button" class="btn-tactile inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs sm:text-sm font-bold shadow-md border-b-4 border-indigo-700 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                Dengarkan Lagi
               </button>
             </div>
-
             <span id="scrambleAudioStatusText" class="text-[11px] text-slate-500 min-h-[16px]"></span>
           </div>
 
-          <!-- ============================================================= -->
-          <!-- TAMPILAN E: REKAP GILIRAN 6 KALIMAT SISWA SELESAI             -->
-          <!-- ============================================================= -->
-          <div id="studentTurnSummaryView" class="hidden w-full flex flex-col items-center justify-center gap-4">
-            <span class="px-4 py-1 rounded-full bg-amber-100 text-amber-800 text-xs sm:text-sm font-bold border border-amber-300">
-              Kuota 6 Kalimat Selesai!
-            </span>
-
-            <h3 class="font-display text-2xl sm:text-4xl font-bold text-sky-900">
-              Giliran <span id="turnSummaryStudentName" class="text-emerald-600">Siswa</span> Selesai!
-            </h3>
-
-            <!-- Kategori Akhir Siswa pada Giliran Ini -->
-            <div id="turnSummaryCategoryBadge" class="px-4 py-1.5 rounded-2xl bg-emerald-100 text-emerald-800 font-display text-base sm:text-lg font-bold border border-emerald-300">
-              Masuk Daftar: Lancar (+450 Poin)
+          <!-- LETTER STAGE (MODE 3 — BARU) -->
+          <div id="letterStageView" class="hidden w-full flex flex-col items-center justify-center gap-4">
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-fuchsia-100 text-fuchsia-800 text-xs sm:text-sm font-bold border border-fuchsia-300">Susun Huruf — <span id="letterStudentName" class="underline ml-1">Siswa</span></span>
+              <span id="letterAttemptBadge" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">Percobaan: 0</span>
             </div>
 
-            <!-- Rincian 6 Kalimat -->
-            <div class="grid grid-cols-3 gap-2.5 w-full max-w-md mt-1">
-              <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-2.5">
-                <div class="text-[11px] font-bold text-emerald-700">Lancar</div>
-                <div id="turnCountLancar" class="font-display text-2xl font-bold text-emerald-600">0</div>
-              </div>
-              <div class="bg-amber-50 border border-amber-200 rounded-2xl p-2.5">
-                <div class="text-[11px] font-bold text-amber-700">Kurang</div>
-                <div id="turnCountKurang" class="font-display text-2xl font-bold text-amber-600">0</div>
-              </div>
-              <div class="bg-rose-50 border border-rose-200 rounded-2xl p-2.5">
-                <div class="text-[11px] font-bold text-rose-700">Tidak</div>
-                <div id="turnCountTidak" class="font-display text-2xl font-bold text-rose-600">0</div>
-              </div>
+            <div id="letterHintChip" class="hidden text-xs sm:text-sm font-semibold text-amber-800 bg-amber-50 border border-amber-300 rounded-full px-3 py-1"></div>
+
+            <div class="w-full">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5 text-center">Susun Huruf Menjadi Kata:</div>
+              <div id="letterSlotRow" class="flex flex-wrap items-center justify-center gap-2 min-h-[64px]"></div>
             </div>
 
-            <p id="turnRemainingStudentsText" class="text-xs sm:text-sm text-slate-600">
-              Sisa siswa yang belum maju: 0 siswa
-            </p>
+            <div class="w-full">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5 text-center">Bank Huruf (klik untuk memasang, klik slot untuk melepas):</div>
+              <div id="letterBankZone" class="w-full min-h-[60px] rounded-2xl bg-fuchsia-50/70 border-2 border-fuchsia-200 p-3 flex flex-wrap items-center justify-center gap-2.5"></div>
+            </div>
 
-            <!-- Tombol Lanjut ke Siswa Berikutnya atau Akhiri Kelas -->
-            <div class="flex flex-wrap items-center justify-center gap-3 mt-2">
-              <button
-                id="btnNextStudentTurn"
-                type="button"
-                class="btn-tactile inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-display text-lg font-bold shadow-md border-b-4 border-sky-700 cursor-pointer"
-              >
-                Acak Siswa Berikutnya
-              </button>
+            <div id="letterFeedbackBanner" class="hidden w-full rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold border"></div>
 
-              <button
-                id="btnFinishClassNow"
-                type="button"
-                class="btn-tactile inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-display text-base sm:text-lg font-bold shadow-md border-b-4 border-emerald-700 cursor-pointer"
-              >
-                Selesai &amp; Lihat Rekap Akhir
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+              <button id="btnCheckLetters" type="button" class="btn-tactile inline-flex items-center gap-1.5 px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow-md border-b-4 border-emerald-700 cursor-pointer">Periksa</button>
+              <button id="btnResetLetters" type="button" class="btn-tactile inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold border border-slate-300 cursor-pointer">Acak Ulang</button>
+              <button id="btnLetterHint" type="button" class="btn-tactile inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs sm:text-sm font-bold shadow-md border-b-4 border-amber-600 cursor-pointer">💡 Petunjuk</button>
+              <button id="btnListenWord" type="button" class="btn-tactile inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs sm:text-sm font-bold shadow-md border-b-4 border-indigo-700 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                Dengarkan Kata
               </button>
             </div>
+            <span id="letterAudioStatusText" class="text-[11px] text-slate-500 min-h-[16px]"></span>
           </div>
 
+          <!-- TURN SUMMARY -->
+          <div id="studentTurnSummaryView" class="hidden w-full flex flex-col items-center justify-center gap-4">
+            <span class="px-4 py-1 rounded-full bg-amber-100 text-amber-800 text-xs sm:text-sm font-bold border border-amber-300">Kuota 6 Item Selesai!</span>
+            <h3 class="font-display text-2xl sm:text-4xl font-bold text-sky-900">Giliran <span id="turnSummaryStudentName" class="text-emerald-600">Siswa</span> Selesai!</h3>
+            <div id="turnSummaryCategoryBadge" class="px-4 py-1.5 rounded-2xl bg-emerald-100 text-emerald-800 font-display text-base sm:text-lg font-bold border border-emerald-300">Masuk Daftar: Lancar</div>
+            <div class="grid grid-cols-3 gap-2.5 w-full max-w-md mt-1">
+              <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-2.5"><div class="text-[11px] font-bold text-emerald-700">Lancar</div><div id="turnCountLancar" class="font-display text-2xl font-bold text-emerald-600">0</div></div>
+              <div class="bg-amber-50 border border-amber-200 rounded-2xl p-2.5"><div class="text-[11px] font-bold text-amber-700">Kurang</div><div id="turnCountKurang" class="font-display text-2xl font-bold text-amber-600">0</div></div>
+              <div class="bg-rose-50 border border-rose-200 rounded-2xl p-2.5"><div class="text-[11px] font-bold text-rose-700">Tidak</div><div id="turnCountTidak" class="font-display text-2xl font-bold text-rose-600">0</div></div>
+            </div>
+            <p id="turnRemainingStudentsText" class="text-xs sm:text-sm text-slate-600">Sisa siswa: 0 siswa</p>
+            <div class="flex flex-wrap items-center justify-center gap-3 mt-2">
+              <button id="btnNextStudentTurn" type="button" class="btn-tactile inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-display text-lg font-bold shadow-md border-b-4 border-sky-700 cursor-pointer">Acak Siswa Berikutnya</button>
+              <button id="btnFinishClassNow" type="button" class="btn-tactile inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-display text-base sm:text-lg font-bold shadow-md border-b-4 border-emerald-700 cursor-pointer">Selesai &amp; Lihat Rekap</button>
+            </div>
+          </div>
         </div>
 
-        <!-- ================================================================= -->
-        <!-- TAHAP 3: PANEL PENILAIAN MANUAL OLEH GURU                         -->
-        <!-- ================================================================= -->
-        <div
-          id="teacherGradingPanel"
-          class="w-full bg-white/95 rounded-3xl p-4 sm:p-5 shadow-lg border-2 border-sky-200"
-        >
+        <!-- TEACHER GRADING -->
+        <div id="teacherGradingPanel" class="w-full bg-white/95 rounded-3xl p-4 sm:p-5 shadow-lg border-2 border-sky-200">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <p class="text-xs sm:text-sm font-bold text-slate-700 uppercase tracking-wide">
-              Penilaian Manual Guru
-            </p>
-            <span id="gradingHint" class="text-xs font-medium text-slate-500">
-              Menunggu giliran membaca kalimat utuh...
-            </span>
+            <p class="text-xs sm:text-sm font-bold text-slate-700 uppercase tracking-wide">Penilaian Manual Guru</p>
+            <span id="gradingHint" class="text-xs font-medium text-slate-500">Menunggu giliran...</span>
           </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <!-- Tombol Lancar (+100) -->
-            <button
-              id="btnGradeLancar"
-              type="button"
-              disabled
-              class="btn-tactile flex items-center justify-between sm:justify-center sm:flex-col gap-1 px-4 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold shadow-md border-b-4 border-emerald-700 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              <span class="font-display text-lg sm:text-xl">Lancar</span>
-              <span class="text-xs bg-white/25 px-2.5 py-0.5 rounded-full">+100 Poin</span>
+            <button id="btnGradeLancar" type="button" disabled class="btn-tactile flex items-center justify-between sm:justify-center sm:flex-col gap-1 px-4 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold shadow-md border-b-4 border-emerald-700 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+              <span class="font-display text-lg sm:text-xl">Lancar</span><span class="text-xs bg-white/25 px-2.5 py-0.5 rounded-full">+100 Poin</span>
             </button>
-
-            <!-- Tombol Kurang Lancar (+50) -->
-            <button
-              id="btnGradeKurang"
-              type="button"
-              disabled
-              class="btn-tactile flex items-center justify-between sm:justify-center sm:flex-col gap-1 px-4 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold shadow-md border-b-4 border-amber-600 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              <span class="font-display text-lg sm:text-xl">Kurang Lancar</span>
-              <span class="text-xs bg-black/10 px-2.5 py-0.5 rounded-full">+50 Poin</span>
+            <button id="btnGradeKurang" type="button" disabled class="btn-tactile flex items-center justify-between sm:justify-center sm:flex-col gap-1 px-4 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold shadow-md border-b-4 border-amber-600 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+              <span class="font-display text-lg sm:text-xl">Kurang Lancar</span><span class="text-xs bg-black/10 px-2.5 py-0.5 rounded-full">+50 Poin</span>
             </button>
-
-            <!-- Tombol Tidak Lancar (+10) -->
-            <button
-              id="btnGradeTidak"
-              type="button"
-              disabled
-              class="btn-tactile flex items-center justify-between sm:justify-center sm:flex-col gap-1 px-4 py-3.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold shadow-md border-b-4 border-rose-700 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              <span class="font-display text-lg sm:text-xl">Tidak Lancar</span>
-              <span class="text-xs bg-white/25 px-2.5 py-0.5 rounded-full">+10 Poin</span>
+            <button id="btnGradeTidak" type="button" disabled class="btn-tactile flex items-center justify-between sm:justify-center sm:flex-col gap-1 px-4 py-3.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold shadow-md border-b-4 border-rose-700 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+              <span class="font-display text-lg sm:text-xl">Tidak Lancar</span><span class="text-xs bg-white/25 px-2.5 py-0.5 rounded-full">+10 Poin</span>
             </button>
           </div>
         </div>
       </div>
 
-      <!-- ================================================================= -->
-      <!-- PANEL KANAN: DAFTAR "TIDAK LANCAR" & "KURANG LANCAR"              -->
-      <!-- ================================================================= -->
       <aside class="order-3 lg:col-span-3 flex flex-col gap-4">
-        <!-- Daftar Tidak Lancar -->
         <div class="bg-white/95 rounded-3xl p-4 shadow-lg border-2 border-rose-300">
           <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b-2 border-rose-100">
-            <div class="flex items-center gap-2">
-              <span class="w-3.5 h-3.5 rounded-full bg-rose-500 shrink-0"></span>
-              <h3 class="font-display text-base sm:text-lg font-bold text-rose-800">
-                Tidak Lancar
-              </h3>
-            </div>
-            <span id="rightTidakBadge" class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">
-              0 siswa
-            </span>
+            <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-rose-500 shrink-0"></span><h3 class="font-display text-base sm:text-lg font-bold text-rose-800">Tidak Lancar</h3></div>
+            <span id="rightTidakBadge" class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">0 siswa</span>
           </div>
-
-          <div id="rightTidakList" class="space-y-2.5 max-h-[280px] lg:max-h-[340px] overflow-y-auto pr-1">
-            <p class="text-xs text-slate-400 italic text-center py-6">
-              Belum ada siswa di daftar Tidak Lancar.
-            </p>
-          </div>
+          <div id="rightTidakList" class="space-y-2.5 max-h-[280px] lg:max-h-[340px] overflow-y-auto pr-1"><p class="text-xs text-slate-400 italic text-center py-6">Belum ada siswa di daftar Tidak Lancar.</p></div>
         </div>
-
-        <!-- Ringkasan Kurang Lancar -->
         <div class="bg-white/95 rounded-3xl p-4 shadow-md border-2 border-amber-300">
           <div class="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-amber-100">
-            <div class="flex items-center gap-2">
-              <span class="w-3 h-3 rounded-full bg-amber-400 shrink-0"></span>
-              <h4 class="font-display text-sm sm:text-base font-bold text-amber-800">
-                Kurang Lancar
-              </h4>
-            </div>
-            <span id="rightKurangBadge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
-              0
-            </span>
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-amber-400 shrink-0"></span><h4 class="font-display text-sm sm:text-base font-bold text-amber-800">Kurang Lancar</h4></div>
+            <span id="rightKurangBadge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">0</span>
           </div>
-
-          <div id="rightKurangList" class="space-y-2 max-h-[180px] overflow-y-auto pr-1">
-            <p class="text-xs text-slate-400 italic text-center py-3">
-              Belum ada catatan Kurang Lancar.
-            </p>
-          </div>
+          <div id="rightKurangList" class="space-y-2 max-h-[180px] overflow-y-auto pr-1"><p class="text-xs text-slate-400 italic text-center py-3">Belum ada catatan Kurang Lancar.</p></div>
         </div>
       </aside>
-
     </section>
 
-    <!-- =================================================================== -->
-    <!-- LAYAR 3: LAYAR AKHIR & REKAP LENGKAP                                -->
-    <!-- =================================================================== -->
-    <section
-      id="endScreenSection"
-      class="hidden pop-in w-full max-w-5xl mx-auto bg-white rounded-[2rem] shadow-xl border-4 border-amber-300 p-6 sm:p-10 text-center"
-    >
+    <!-- END SCREEN -->
+    <section id="endScreenSection" class="hidden pop-in w-full max-w-5xl mx-auto bg-white rounded-[2rem] shadow-xl border-4 border-amber-300 p-6 sm:p-10 text-center">
       <div class="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-amber-100 text-amber-500 mb-3 shadow-inner">
-        <svg class="w-10 h-10 sm:w-12 sm:h-12" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
-        </svg>
+        <svg class="w-10 h-10 sm:w-12 sm:h-12" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
       </div>
-
-      <h2 class="font-display text-3xl sm:text-4xl font-bold text-sky-900">
-        Rekap Akhir Kelas BIPA Kids!
-      </h2>
-      <p id="finalModeSummaryText" class="text-xs sm:text-sm text-slate-600 mt-1">
-        Hasil latihan membaca &amp; menyusun kalimat (6 kalimat per siswa)
-      </p>
-
-      <!-- Total Skor Akhir -->
+      <h2 class="font-display text-3xl sm:text-4xl font-bold text-sky-900">Rekap Akhir Kelas BIPA Kids!</h2>
+      <p id="finalModeSummaryText" class="text-xs sm:text-sm text-slate-600 mt-1">Hasil latihan (6 item per siswa)</p>
       <div class="mt-5 bg-gradient-to-r from-amber-50 via-yellow-50 to-amber-50 border-2 border-amber-300 rounded-3xl p-5 max-w-md mx-auto">
-        <div class="text-xs font-bold uppercase tracking-wider text-amber-700">
-          Total Skor Akhir Kelas
-        </div>
-        <div id="finalTotalScore" class="font-display text-5xl sm:text-6xl font-bold text-amber-600 mt-1">
-          0
-        </div>
-        <div id="finalMaxScoreText" class="text-xs font-medium text-slate-500 mt-1">
-          dari 6 kalimat dikerjakan
-        </div>
+        <div class="text-xs font-bold uppercase tracking-wider text-amber-700">Total Skor Akhir Kelas</div>
+        <div id="finalTotalScore" class="font-display text-5xl sm:text-6xl font-bold text-amber-600 mt-1">0</div>
+        <div id="finalMaxScoreText" class="text-xs font-medium text-slate-500 mt-1">dari 6 kalimat dikerjakan</div>
       </div>
-
-      <!-- 3 Kolom Rekap Siswa Per Kategori -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-7 text-left">
         <div class="bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-4">
-          <div class="flex items-center justify-between mb-2">
-            <span class="font-display text-base font-bold text-emerald-800">Lancar</span>
-            <span id="finalCountLancar" class="px-2.5 py-0.5 rounded-full bg-emerald-500 text-white text-xs font-bold">0</span>
-          </div>
+          <div class="flex items-center justify-between mb-2"><span class="font-display text-base font-bold text-emerald-800">Lancar</span><span id="finalCountLancar" class="px-2.5 py-0.5 rounded-full bg-emerald-500 text-white text-xs font-bold">0</span></div>
           <div id="finalListLancar" class="space-y-1.5 text-xs text-slate-700 max-h-52 overflow-y-auto"></div>
         </div>
-
         <div class="bg-amber-50/70 border-2 border-amber-200 rounded-2xl p-4">
-          <div class="flex items-center justify-between mb-2">
-            <span class="font-display text-base font-bold text-amber-800">Kurang Lancar</span>
-            <span id="finalCountKurang" class="px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-xs font-bold">0</span>
-          </div>
+          <div class="flex items-center justify-between mb-2"><span class="font-display text-base font-bold text-amber-800">Kurang Lancar</span><span id="finalCountKurang" class="px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-xs font-bold">0</span></div>
           <div id="finalListKurang" class="space-y-1.5 text-xs text-slate-700 max-h-52 overflow-y-auto"></div>
         </div>
-
         <div class="bg-rose-50/70 border-2 border-rose-200 rounded-2xl p-4">
-          <div class="flex items-center justify-between mb-2">
-            <span class="font-display text-base font-bold text-rose-800">Tidak Lancar</span>
-            <span id="finalCountTidak" class="px-2.5 py-0.5 rounded-full bg-rose-500 text-white text-xs font-bold">0</span>
-          </div>
+          <div class="flex items-center justify-between mb-2"><span class="font-display text-base font-bold text-rose-800">Tidak Lancar</span><span id="finalCountTidak" class="px-2.5 py-0.5 rounded-full bg-rose-500 text-white text-xs font-bold">0</span></div>
           <div id="finalListTidak" class="space-y-1.5 text-xs text-slate-700 max-h-52 overflow-y-auto"></div>
         </div>
       </div>
-
-      <!-- Tombol Main Lagi -->
       <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
-        <button
-          id="btnPlayAgainSameStudents"
-          type="button"
-          class="btn-tactile inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-display text-xl font-bold shadow-lg border-b-4 border-sky-700 cursor-pointer"
-        >
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
+        <button id="btnPlayAgainSameStudents" type="button" class="btn-tactile inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-display text-xl font-bold shadow-lg border-b-4 border-sky-700 cursor-pointer">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
           Main Lagi
         </button>
-
-        <button
-          id="btnEditStudentsAfterEnd"
-          type="button"
-          class="btn-tactile inline-flex items-center justify-center gap-2 px-5 py-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm sm:text-base border border-slate-300 cursor-pointer"
-        >
-          Ubah Mode / Daftar Siswa
-        </button>
+        <button id="btnEditStudentsAfterEnd" type="button" class="btn-tactile inline-flex items-center justify-center gap-2 px-5 py-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm sm:text-base border border-slate-300 cursor-pointer">Ubah Mode / Daftar Siswa</button>
       </div>
     </section>
-
   </main>
 
-  <!-- Kaki Halaman -->
   <footer class="relative z-10 w-full max-w-7xl mx-auto px-4 pb-4 text-center">
-    <p class="text-[11px] sm:text-xs text-sky-900/70 bg-white/70 inline-block px-4 py-1 rounded-full">
-      BIPA Kids — Media Belajar Membaca &amp; Menyusun Kalimat Bahasa Indonesia
-    </p>
+    <p class="text-[11px] sm:text-xs text-sky-900/70 bg-white/70 inline-block px-4 py-1 rounded-full">BIPA Kids — Media Belajar Membaca, Menyusun Kalimat &amp; Huruf Bahasa Indonesia</p>
   </footer>
 
   <script>
-    /**
-     * =========================================================================
-     * 1. DATA 11 KALIMAT PEMBELAJARAN BIPA KIDS
-     * =========================================================================
-     */
+    /* =========================================================
+       DATA & KONSTANTA
+       ========================================================= */
     const BASE_SENTENCES = [
-      // Topik 1 (Hobi)
-      {
-        id: 1,
-        topic: "Hobi",
-        fullText: "Saya suka membaca buku cerita.",
-        words: ["Saya", "suka", "membaca", "buku", "cerita"]
-      },
-      {
-        id: 2,
-        topic: "Hobi",
-        fullText: "Adik bermain bola di taman.",
-        words: ["Adik", "bermain", "bola", "di", "taman"]
-      },
-      {
-        id: 3,
-        topic: "Hobi",
-        fullText: "Kakak hobi menggambar dan mewarnai.",
-        words: ["Kakak", "hobi", "menggambar", "dan", "mewarnai"]
-      },
-      {
-        id: 4,
-        topic: "Hobi",
-        fullText: "Kami suka berenang setiap minggu.",
-        words: ["Kami", "suka", "berenang", "setiap", "minggu"]
-      },
-      {
-        id: 5,
-        topic: "Hobi",
-        fullText: "Rina suka menyanyi dan menari.",
-        words: ["Rina", "suka", "menyanyi", "dan", "menari"]
-      },
-      // Topik 2 (Kegiatan Sehari-hari & Jam)
-      {
-        id: 6,
-        topic: "Kegiatan Sehari-hari & Jam",
-        fullText: "Saya bangun tidur jam enam pagi.",
-        words: ["Saya", "bangun", "tidur", "jam", "enam", "pagi"]
-      },
-      {
-        id: 7,
-        topic: "Kegiatan Sehari-hari & Jam",
-        fullText: "Budi pergi ke sekolah jam tujuh.",
-        words: ["Budi", "pergi", "ke", "sekolah", "jam", "tujuh"]
-      },
-      {
-        id: 8,
-        topic: "Kegiatan Sehari-hari & Jam",
-        fullText: "Kami makan siang jam dua belas.",
-        words: ["Kami", "makan", "siang", "jam", "dua", "belas"]
-      },
-      {
-        id: 9,
-        topic: "Kegiatan Sehari-hari & Jam",
-        fullText: "Siti belajar membaca jam empat sore.",
-        words: ["Siti", "belajar", "membaca", "jam", "empat", "sore"]
-      },
-      {
-        id: 10,
-        topic: "Kegiatan Sehari-hari & Jam",
-        fullText: "Saya tidur malam jam sembilan.",
-        words: ["Saya", "tidur", "malam", "jam", "sembilan"]
-      },
-      {
-        id: 11,
-        topic: "Kegiatan Sehari-hari & Jam",
-        fullText: "Budi pulang sekolah jam tiga.",
-        words: ["Budi", "pulang", "sekolah", "jam", "tiga"]
-      }
+      { id:1, topic:"Hobi", fullText:"Saya suka membaca buku cerita.", words:["Saya","suka","membaca","buku","cerita"] },
+      { id:2, topic:"Hobi", fullText:"Adik bermain bola di taman.", words:["Adik","bermain","bola","di","taman"] },
+      { id:3, topic:"Hobi", fullText:"Kakak hobi menggambar dan mewarnai.", words:["Kakak","hobi","menggambar","dan","mewarnai"] },
+      { id:4, topic:"Hobi", fullText:"Kami suka berenang setiap minggu.", words:["Kami","suka","berenang","setiap","minggu"] },
+      { id:5, topic:"Hobi", fullText:"Rina suka menyanyi dan menari.", words:["Rina","suka","menyanyi","dan","menari"] },
+      { id:6, topic:"Kegiatan Sehari-hari & Jam", fullText:"Saya bangun tidur jam enam pagi.", words:["Saya","bangun","tidur","jam","enam","pagi"] },
+      { id:7, topic:"Kegiatan Sehari-hari & Jam", fullText:"Budi pergi ke sekolah jam tujuh.", words:["Budi","pergi","ke","sekolah","jam","tujuh"] },
+      { id:8, topic:"Kegiatan Sehari-hari & Jam", fullText:"Kami makan siang jam dua belas.", words:["Kami","makan","siang","jam","dua","belas"] },
+      { id:9, topic:"Kegiatan Sehari-hari & Jam", fullText:"Siti belajar membaca jam empat sore.", words:["Siti","belajar","membaca","jam","empat","sore"] },
+      { id:10, topic:"Kegiatan Sehari-hari & Jam", fullText:"Saya tidur malam jam sembilan.", words:["Saya","tidur","malam","jam","sembilan"] },
+      { id:11, topic:"Kegiatan Sehari-hari & Jam", fullText:"Budi pulang sekolah jam tiga.", words:["Budi","pulang","sekolah","jam","tiga"] }
     ];
 
-    const SAMPLE_STUDENTS = [
-      "Alya",
-      "Kenji",
-      "Sofia",
-      "Liam",
-      "Hana",
-      "Mateo"
-    ];
+    // Bank kata dari aset (3–8 huruf, unik)
+    const WORD_BANK = (() => {
+      const set = new Set();
+      BASE_SENTENCES.forEach(s => s.words.forEach(w => {
+        const clean = w.toLowerCase();
+        if (clean.length >= 3 && clean.length <= 8 && /^[a-z]+$/.test(clean)) set.add(clean);
+      }));
+      return Array.from(set);
+    })();
 
+    const SAMPLE_STUDENTS = ["Alya","Kenji","Sofia","Liam","Hana","Mateo"];
     const SCORE_CONFIG = {
-      lancar: { label: "Lancar", points: 100 },
-      kurang: { label: "Kurang Lancar", points: 50 },
-      tidak: { label: "Tidak Lancar", points: 10 }
+      lancar: { label:"Lancar", points:100 },
+      kurang: { label:"Kurang Lancar", points:50 },
+      tidak:  { label:"Tidak Lancar", points:10 }
     };
-
-    // Kuota wajib: 6 kalimat per giliran siswa
     const SENTENCES_PER_STUDENT = 6;
-
-    // Konfigurasi durasi & jeda suara (dipercepat untuk 1x putar kata)
     const SHUFFLE_DURATION_MS = 1500;
     const AUTO_START_TURN_DELAY_MS = 1100;
     const BETWEEN_WORD_DELAY_MS = 550;
     const FALLBACK_BEAT_DURATION_MS = 500;
     const AFTER_GRADE_DELAY_MS = 450;
+    const LETTER_ROLL_MS = 1000;
+    const PREFERS_REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    /**
-     * =========================================================================
-     * 2. STATE APLIKASI & MANAJEMEN SESI KETAT
-     * =========================================================================
-     */
+    /* =========================================================
+       STATE
+       ========================================================= */
     const state = {
-      gameMode: "reading", // "reading" | "scramble"
-      sentenceOrder: "random", // "random" | "sequential"
-      allStudents: [],
-      remainingStudentPool: [],
-      completedStudentsCount: 0,
-      currentStudent: "",
-      turnSentences: [], // Maksimal 6 kalimat untuk giliran siswa aktif
-      sentenceIndex: 0,  // 0..5
-      wordIndex: 0,
-      stage: "setup",    // "setup" | "shuffle" | "word" | "sentence" | "scramble" | "turn_summary" | "finished"
-      totalClassScore: 0,
-      totalSentencesPlayed: 0,
-      currentTurnStats: {
-        points: 0,
-        lancar: 0,
-        kurang: 0,
-        tidak: 0
-      },
-      studentCategoryRecords: {
-        lancar: [],
-        kurang: [],
-        tidak: []
-      },
-      scrambleTiles: [],
-      scrambleSelectedIds: [],
-      isTransitioning: false,
-      sessionToken: 0
+      gameMode: "reading", sentenceOrder: "random",
+      allStudents: [], remainingStudentPool: [], completedStudentsCount: 0,
+      currentStudent: "", turnSentences: [], turnWords: [],
+      sentenceIndex: 0, wordIndex: 0,
+      stage: "setup",
+      totalClassScore: 0, totalSentencesPlayed: 0,
+      currentTurnStats: { points:0, lancar:0, kurang:0, tidak:0 },
+      studentCategoryRecords: { lancar:[], kurang:[], tidak:[] },
+      scrambleTiles: [], scrambleSelectedIds: [],
+      letterState: { tiles:[], slotCount:0, word:"", attempts:0, hintsUsed:0, solved:false, rolling:false },
+      isTransitioning: false, sessionToken: 0
     };
 
     const dom = {
       btnBackToSetup: document.getElementById("btnBackToSetup"),
       scoreDisplay: document.getElementById("scoreDisplay"),
       scoreToast: document.getElementById("scoreToast"),
-
       setupScreen: document.getElementById("setupScreen"),
       studentNamesInput: document.getElementById("studentNamesInput"),
       studentValidationAlert: document.getElementById("studentValidationAlert"),
@@ -1042,7 +565,6 @@
       previewStudentCount: document.getElementById("previewStudentCount"),
       previewStudentChips: document.getElementById("previewStudentChips"),
       btnStartGame: document.getElementById("btnStartGame"),
-
       mainGameLayout: document.getElementById("mainGameLayout"),
       sentenceCounterText: document.getElementById("sentenceCounterText"),
       modeBadge: document.getElementById("modeBadge"),
@@ -1052,7 +574,6 @@
       studentTurnScorePill: document.getElementById("studentTurnScorePill"),
       stageLabelText: document.getElementById("stageLabelText"),
       mainCenterCard: document.getElementById("mainCenterCard"),
-
       shuffleStageView: document.getElementById("shuffleStageView"),
       shuffleStatusBadge: document.getElementById("shuffleStatusBadge"),
       rollingNameBox: document.getElementById("rollingNameBox"),
@@ -1061,7 +582,6 @@
       shuffleActionButtons: document.getElementById("shuffleActionButtons"),
       btnStartWordsNow: document.getElementById("btnStartWordsNow"),
       btnReshuffleStudent: document.getElementById("btnReshuffleStudent"),
-
       wordStageView: document.getElementById("wordStageView"),
       wordPositionBadge: document.getElementById("wordPositionBadge"),
       repeatCounterBadge: document.getElementById("repeatCounterBadge"),
@@ -1069,14 +589,11 @@
       currentWordText: document.getElementById("currentWordText"),
       audioStatusText: document.getElementById("audioStatusText"),
       btnReplayWord: document.getElementById("btnReplayWord"),
-
       sentenceStageView: document.getElementById("sentenceStageView"),
       sentenceStudentName: document.getElementById("sentenceStudentName"),
       fullSentenceText: document.getElementById("fullSentenceText"),
       btnListenSentenceAgain: document.getElementById("btnListenSentenceAgain"),
-      sentenceSpeakerSvg: document.getElementById("sentenceSpeakerSvg"),
       sentenceAudioStatusText: document.getElementById("sentenceAudioStatusText"),
-
       scrambleStageView: document.getElementById("scrambleStageView"),
       scrambleStudentName: document.getElementById("scrambleStudentName"),
       scrambleAnswerZone: document.getElementById("scrambleAnswerZone"),
@@ -1086,7 +603,18 @@
       btnResetScramble: document.getElementById("btnResetScramble"),
       btnListenSentenceScramble: document.getElementById("btnListenSentenceScramble"),
       scrambleAudioStatusText: document.getElementById("scrambleAudioStatusText"),
-
+      letterStageView: document.getElementById("letterStageView"),
+      letterStudentName: document.getElementById("letterStudentName"),
+      letterAttemptBadge: document.getElementById("letterAttemptBadge"),
+      letterHintChip: document.getElementById("letterHintChip"),
+      letterSlotRow: document.getElementById("letterSlotRow"),
+      letterBankZone: document.getElementById("letterBankZone"),
+      letterFeedbackBanner: document.getElementById("letterFeedbackBanner"),
+      btnCheckLetters: document.getElementById("btnCheckLetters"),
+      btnResetLetters: document.getElementById("btnResetLetters"),
+      btnLetterHint: document.getElementById("btnLetterHint"),
+      btnListenWord: document.getElementById("btnListenWord"),
+      letterAudioStatusText: document.getElementById("letterAudioStatusText"),
       studentTurnSummaryView: document.getElementById("studentTurnSummaryView"),
       turnSummaryStudentName: document.getElementById("turnSummaryStudentName"),
       turnSummaryCategoryBadge: document.getElementById("turnSummaryCategoryBadge"),
@@ -1096,20 +624,17 @@
       turnRemainingStudentsText: document.getElementById("turnRemainingStudentsText"),
       btnNextStudentTurn: document.getElementById("btnNextStudentTurn"),
       btnFinishClassNow: document.getElementById("btnFinishClassNow"),
-
       teacherGradingPanel: document.getElementById("teacherGradingPanel"),
       gradingHint: document.getElementById("gradingHint"),
       btnGradeLancar: document.getElementById("btnGradeLancar"),
       btnGradeKurang: document.getElementById("btnGradeKurang"),
       btnGradeTidak: document.getElementById("btnGradeTidak"),
-
       leftLancarBadge: document.getElementById("leftLancarBadge"),
       leftLancarList: document.getElementById("leftLancarList"),
       rightTidakBadge: document.getElementById("rightTidakBadge"),
       rightTidakList: document.getElementById("rightTidakList"),
       rightKurangBadge: document.getElementById("rightKurangBadge"),
       rightKurangList: document.getElementById("rightKurangList"),
-
       endScreenSection: document.getElementById("endScreenSection"),
       finalModeSummaryText: document.getElementById("finalModeSummaryText"),
       finalTotalScore: document.getElementById("finalTotalScore"),
@@ -1128,447 +653,327 @@
     let activeIntervals = [];
     let activeAudio = null;
 
-    function safeTimeout(fn, delayMs) {
-      const id = setTimeout(() => {
-        activeTimeouts = activeTimeouts.filter((t) => t !== id);
-        fn();
-      }, delayMs);
-      activeTimeouts.push(id);
-      return id;
+    /* =========================================================
+       UTIL
+       ========================================================= */
+    function safeTimeout(fn, ms) {
+      const id = setTimeout(() => { activeTimeouts = activeTimeouts.filter(t => t !== id); fn(); }, ms);
+      activeTimeouts.push(id); return id;
     }
-
-    function safeInterval(fn, intervalMs) {
-      const id = setInterval(fn, intervalMs);
-      activeIntervals.push(id);
-      return id;
+    function safeInterval(fn, ms) {
+      const id = setInterval(fn, ms); activeIntervals.push(id); return id;
     }
-
     function hardStopAllMediaAndTimers() {
       state.sessionToken += 1;
-
-      activeTimeouts.forEach((id) => clearTimeout(id));
-      activeTimeouts = [];
-
-      activeIntervals.forEach((id) => clearInterval(id));
-      activeIntervals = [];
-
+      activeTimeouts.forEach(id => clearTimeout(id)); activeTimeouts = [];
+      activeIntervals.forEach(id => clearInterval(id)); activeIntervals = [];
       if (activeAudio) {
-        try {
-          activeAudio.onended = null;
-          activeAudio.onerror = null;
-          activeAudio.pause();
-          activeAudio.currentTime = 0;
-          activeAudio.removeAttribute("src");
-          activeAudio.load();
-        } catch (err) {}
+        try { activeAudio.onended = null; activeAudio.onerror = null; activeAudio.pause(); activeAudio.currentTime = 0; activeAudio.removeAttribute("src"); activeAudio.load(); } catch(e){}
         activeAudio = null;
       }
-
       setSpeakerPulse(false);
       setSentenceButtonPlayingVisual(false);
     }
-
     function waitWithToken(ms, expectedToken) {
-      return new Promise((resolve) => {
-        if (state.sessionToken !== expectedToken) {
-          resolve(false);
-          return;
-        }
-        safeTimeout(() => {
-          resolve(state.sessionToken === expectedToken);
-        }, ms);
+      return new Promise(resolve => {
+        if (state.sessionToken !== expectedToken) return resolve(false);
+        safeTimeout(() => resolve(state.sessionToken === expectedToken), ms);
       });
     }
-
-    function setSpeakerPulse(isActive) {
-      if (isActive) {
-        dom.speakerIconBox.classList.add("speaker-active", "bg-sky-500", "text-white", "border-sky-600");
-        dom.speakerIconBox.classList.remove("bg-sky-100", "text-sky-600", "border-sky-300");
+    function setSpeakerPulse(active) {
+      if (active) {
+        dom.speakerIconBox.classList.add("speaker-active","bg-sky-500","text-white","border-sky-600");
+        dom.speakerIconBox.classList.remove("bg-sky-100","text-sky-600","border-sky-300");
       } else {
-        dom.speakerIconBox.classList.remove("speaker-active", "bg-sky-500", "text-white", "border-sky-600");
-        dom.speakerIconBox.classList.add("bg-sky-100", "text-sky-600", "border-sky-300");
+        dom.speakerIconBox.classList.remove("speaker-active","bg-sky-500","text-white","border-sky-600");
+        dom.speakerIconBox.classList.add("bg-sky-100","text-sky-600","border-sky-300");
       }
     }
-
-    function setSentenceButtonPlayingVisual(isPlaying) {
-      const buttons = [dom.btnListenSentenceAgain, dom.btnListenSentenceScramble];
-      buttons.forEach((btn) => {
+    function setSentenceButtonPlayingVisual(playing) {
+      [dom.btnListenSentenceAgain, dom.btnListenSentenceScramble, dom.btnListenWord].forEach(btn => {
         if (!btn) return;
-        if (isPlaying) {
-          btn.classList.add("ring-4", "ring-indigo-300", "bg-indigo-600");
-        } else {
-          btn.classList.remove("ring-4", "ring-indigo-300", "bg-indigo-600");
-        }
+        if (playing) btn.classList.add("ring-4","ring-indigo-300","bg-indigo-600");
+        else btn.classList.remove("ring-4","ring-indigo-300","bg-indigo-600");
       });
     }
-
     function triggerCenterCardPop() {
-      dom.mainCenterCard.classList.remove("pop-in");
-      void dom.mainCenterCard.offsetWidth;
-      dom.mainCenterCard.classList.add("pop-in");
+      dom.mainCenterCard.classList.remove("pop-in"); void dom.mainCenterCard.offsetWidth; dom.mainCenterCard.classList.add("pop-in");
     }
-
-    /**
-     * =========================================================================
-     * 3. PARSING INPUT NAMA SISWA & VALIDASI WAJIB ISI
-     * =========================================================================
-     */
-    function parseStudentNames(rawText) {
-      return rawText
-        .split(/[\n,]+/)
-        .map((name) => name.trim())
-        .filter((name) => name.length > 0);
-    }
-
-    function clearStudentValidationAlert() {
-      dom.studentValidationAlert.classList.add("hidden");
-      dom.studentNamesInput.classList.remove("border-rose-400", "bg-rose-50/40", "shake-gentle");
-      dom.studentNamesInput.classList.add("border-sky-200", "bg-sky-50/40");
-    }
-
-    function triggerStudentValidationAlert() {
-      dom.studentValidationAlert.classList.remove("hidden");
-      dom.studentNamesInput.classList.remove("border-sky-200", "bg-sky-50/40", "shake-gentle");
-      void dom.studentNamesInput.offsetWidth;
-      dom.studentNamesInput.classList.add("border-rose-400", "bg-rose-50/40", "shake-gentle");
-      dom.studentNamesInput.focus();
-    }
-
-    function updateStudentPreview() {
-      const names = parseStudentNames(dom.studentNamesInput.value);
-
-      if (names.length > 0) {
-        clearStudentValidationAlert();
-      }
-
-      if (names.length === 0) {
-        dom.previewStudentCount.textContent = "0 siswa (wajib diisi)";
-        dom.previewStudentCount.className = "px-2 py-0.5 rounded-full bg-rose-100 text-rose-700";
-        dom.previewStudentChips.innerHTML =
-          '<span class="text-xs text-slate-400 italic">Belum ada nama siswa diinputkan...</span>';
-        return;
-      }
-
-      dom.previewStudentCount.textContent = `${names.length} siswa × 6 kalimat`;
-      dom.previewStudentCount.className = "px-2 py-0.5 rounded-full bg-sky-100 text-sky-700";
-      dom.previewStudentChips.innerHTML = names
-        .map(
-          (name, idx) =>
-            `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-sky-200 text-xs font-semibold text-sky-900 shadow-2xs">
-              <span class="text-[10px] font-bold text-sky-500">${idx + 1}.</span>${escapeHtml(name)}
-            </span>`
-        )
-        .join("");
-    }
-
     function escapeHtml(str) {
-      const div = document.createElement("div");
-      div.textContent = str;
-      return div.innerHTML;
+      const d = document.createElement("div"); d.textContent = str; return d.innerHTML;
     }
-
     function shuffleArray(arr) {
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
+      for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
       return arr;
     }
 
-    /**
-     * =========================================================================
-     * 4. PEMUTARAN SUARA KATA & KALIMAT
-     * =========================================================================
-     */
-    function buildWordTrackUrl(word) {
-      const cleanWord = word
-        .toLowerCase()
-        .replace(/[^\p{L}\p{N}\s-]/gu, "")
-        .trim()
-        .replace(/\s+/g, "_");
-      return `audio/${cleanWord}.mp3`;
-    }
-
-    function buildSentenceTrackUrl(sentenceId) {
-      return `audio/kalimat-${sentenceId}.mp3`;
-    }
-
-    function playSoundTrackOnce(trackUrl, expectedToken, fallbackDurationMs = FALLBACK_BEAT_DURATION_MS) {
-      return new Promise((resolve) => {
-        if (state.sessionToken !== expectedToken) {
-          resolve({ ok: false, aborted: true });
-          return;
-        }
-
-        if (activeAudio) {
-          try {
-            activeAudio.onended = null;
-            activeAudio.onerror = null;
-            activeAudio.pause();
-            activeAudio.currentTime = 0;
-          } catch (e) {}
-          activeAudio = null;
-        }
-
-        const audio = new Audio();
-        audio.preload = "auto";
-        audio.src = trackUrl;
-        activeAudio = audio;
-
-        let settled = false;
-        const finish = (result) => {
-          if (settled) return;
-          settled = true;
-          audio.onended = null;
-          audio.onerror = null;
-          if (activeAudio === audio) {
-            activeAudio = null;
-          }
-          resolve(result);
-        };
-
-        audio.onended = () => {
-          finish({ ok: true, aborted: state.sessionToken !== expectedToken });
-        };
-
-        audio.onerror = () => {
-          safeTimeout(() => {
-            finish({ ok: false, missingFile: true, aborted: state.sessionToken !== expectedToken });
-          }, fallbackDurationMs);
-        };
-
-        safeTimeout(() => {
-          if (!settled) {
-            try {
-              audio.pause();
-            } catch (e) {}
-            finish({ ok: false, timeout: true, aborted: state.sessionToken !== expectedToken });
-          }
-        }, 8000);
-
-        const playPromise = audio.play();
-        if (playPromise !== undefined) {
-          playPromise.catch(() => {
-            safeTimeout(() => {
-              finish({ ok: false, blockedOrMissing: true, aborted: state.sessionToken !== expectedToken });
-            }, fallbackDurationMs);
-          });
-        }
+    /* =========================================================
+       FLIP FLY ANIMATION (dipakai mode kalimat & huruf)
+       ========================================================= */
+    function flyToNewPosition(uid, sourceRect, selector = "[data-uid]") {
+      if (!sourceRect || PREFERS_REDUCED_MOTION) return;
+      const targetEl = document.querySelector(`${selector}="${uid}"]`);
+      if (!targetEl) return;
+      const targetRect = targetEl.getBoundingClientRect();
+      const dx = sourceRect.left - targetRect.left;
+      const dy = sourceRect.top - targetRect.top;
+      targetEl.style.transition = 'none';
+      targetEl.style.transform = `translate(${dx}px, ${dy}px) scale(1.1)`;
+      targetEl.style.zIndex = '50';
+      requestAnimationFrame(() => {
+        targetEl.style.transition = 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)';
+        targetEl.style.transform = 'translate(0,0) scale(1)';
+        setTimeout(() => {
+          targetEl.style.transition = '';
+          targetEl.style.transform = '';
+          targetEl.style.zIndex = '';
+        }, 340);
       });
     }
 
-    async function handleManualPlaySentenceAudio(statusElement) {
-      const sentenceObj = state.turnSentences[state.sentenceIndex];
-      if (!sentenceObj) return;
-
-      if (activeAudio) {
-        try {
-          activeAudio.onended = null;
-          activeAudio.onerror = null;
-          activeAudio.pause();
-          activeAudio.currentTime = 0;
-        } catch (e) {}
-        activeAudio = null;
-      }
-
-      const token = state.sessionToken;
-      const trackUrl = buildSentenceTrackUrl(sentenceObj.id);
-
-      setSentenceButtonPlayingVisual(true);
-      if (statusElement) {
-        statusElement.textContent = `Mendengarkan kalimat: "${sentenceObj.fullText}"`;
-      }
-
-      const result = await playSoundTrackOnce(trackUrl, token, 1000);
-      if (state.sessionToken !== token) return;
-
-      setSentenceButtonPlayingVisual(false);
-      if (statusElement) {
-        if (result.ok) {
-          statusElement.textContent = "Selesai memutar contoh kalimat.";
-        } else {
-          statusElement.textContent = "Suara kalimat belum tersedia untuk nomor ini.";
-        }
+    /* =========================================================
+       CONFETTI
+       ========================================================= */
+    function spawnConfetti(container, count = 14) {
+      if (PREFERS_REDUCED_MOTION) return;
+      const rect = container.getBoundingClientRect();
+      const colors = ['#fbbf24','#34d399','#60a5fa','#f472b6','#a78bfa','#fb7185'];
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('div');
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 60 + Math.random() * 100;
+        const dx = Math.cos(angle) * dist;
+        const dy = Math.sin(angle) * dist + 100;
+        p.style.cssText = `
+          position:fixed;left:${rect.left + rect.width/2}px;top:${rect.top + rect.height/2}px;
+          width:8px;height:8px;background:${colors[i % colors.length]};
+          border-radius:${Math.random() > 0.5 ? '50%' : '2px'};
+          pointer-events:none;z-index:100;opacity:1;
+          transition:transform 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 1.2s ease-out;`;
+        document.body.appendChild(p);
+        requestAnimationFrame(() => {
+          p.style.transform = `translate(${dx}px,${dy}px) rotate(${Math.random()*720}deg)`;
+          p.style.opacity = '0';
+        });
+        setTimeout(() => p.remove(), 1300);
       }
     }
 
-    /**
-     * Menjalankan 1x pemutaran untuk satu kata tertentu pada Mode 1 agar cepat.
-     */
-    async function playWordOnceCycle(word, expectedToken) {
-      const trackUrl = buildWordTrackUrl(word);
-      dom.btnReplayWord.disabled = true;
+    /* =========================================================
+       PARSING & PREVIEW
+       ========================================================= */
+    function parseStudentNames(raw) {
+      return raw.split(/[\n,]+/).map(n => n.trim()).filter(n => n.length > 0);
+    }
+    function clearStudentValidationAlert() {
+      dom.studentValidationAlert.classList.add("hidden");
+      dom.studentNamesInput.classList.remove("border-rose-400","bg-rose-50/40","shake-gentle");
+      dom.studentNamesInput.classList.add("border-sky-200","bg-sky-50/40");
+    }
+    function triggerStudentValidationAlert() {
+      dom.studentValidationAlert.classList.remove("hidden");
+      dom.studentNamesInput.classList.remove("border-sky-200","bg-sky-50/40","shake-gentle");
+      void dom.studentNamesInput.offsetWidth;
+      dom.studentNamesInput.classList.add("border-rose-400","bg-rose-50/40","shake-gentle");
+      dom.studentNamesInput.focus();
+    }
+    function updateStudentPreview() {
+      const names = parseStudentNames(dom.studentNamesInput.value);
+      if (names.length > 0) clearStudentValidationAlert();
+      if (names.length === 0) {
+        dom.previewStudentCount.textContent = "0 siswa (wajib diisi)";
+        dom.previewStudentCount.className = "px-2 py-0.5 rounded-full bg-rose-100 text-rose-700";
+        dom.previewStudentChips.innerHTML = '<span class="text-xs text-slate-400 italic">Belum ada nama siswa...</span>';
+        return;
+      }
+      dom.previewStudentCount.textContent = `${names.length} siswa × 6 item`;
+      dom.previewStudentCount.className = "px-2 py-0.5 rounded-full bg-sky-100 text-sky-700";
+      dom.previewStudentChips.innerHTML = names.map((name, idx) =>
+        `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-sky-200 text-xs font-semibold text-sky-900 shadow-2xs"><span class="text-[10px] font-bold text-sky-500">${idx+1}.</span>${escapeHtml(name)}</span>`
+      ).join("");
+    }
 
+    /* =========================================================
+       AUDIO
+       ========================================================= */
+    function buildWordTrackUrl(word) {
+      const clean = word.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu,"").trim().replace(/\s+/g,"_");
+      return `audio/${clean}.mp3`;
+    }
+    function buildSentenceTrackUrl(id) { return `audio/kalimat-${id}.mp3`; }
+
+    function playSoundTrackOnce(trackUrl, expectedToken, fallbackMs = FALLBACK_BEAT_DURATION_MS) {
+      return new Promise(resolve => {
+        if (state.sessionToken !== expectedToken) return resolve({ ok:false, aborted:true });
+        if (activeAudio) {
+          try { activeAudio.onended = null; activeAudio.onerror = null; activeAudio.pause(); activeAudio.currentTime = 0; } catch(e){}
+          activeAudio = null;
+        }
+        const audio = new Audio();
+        audio.preload = "auto"; audio.src = trackUrl; activeAudio = audio;
+        let settled = false;
+        const finish = (result) => {
+          if (settled) return;
+          settled = true; audio.onended = null; audio.onerror = null;
+          if (activeAudio === audio) activeAudio = null;
+          resolve(result);
+        };
+        audio.onended = () => finish({ ok:true, aborted: state.sessionToken !== expectedToken });
+        audio.onerror = () => safeTimeout(() => finish({ ok:false, missingFile:true, aborted: state.sessionToken !== expectedToken }), fallbackMs);
+        safeTimeout(() => { if (!settled) { try { audio.pause(); } catch(e){} finish({ ok:false, timeout:true, aborted: state.sessionToken !== expectedToken }); } }, 8000);
+        const p = audio.play();
+        if (p !== undefined) p.catch(() => safeTimeout(() => finish({ ok:false, blockedOrMissing:true, aborted: state.sessionToken !== expectedToken }), fallbackMs));
+      });
+    }
+
+    async function playCurrentItemAudio(statusEl) {
+      const item = state.turnSentences[state.sentenceIndex];
+      if (!item) return;
+      if (activeAudio) {
+        try { activeAudio.onended = null; activeAudio.onerror = null; activeAudio.pause(); activeAudio.currentTime = 0; } catch(e){}
+        activeAudio = null;
+      }
+      const token = state.sessionToken;
+      const trackUrl = state.gameMode === "letters"
+        ? buildWordTrackUrl(item.word || item.fullText)
+        : buildSentenceTrackUrl(item.id);
+      setSentenceButtonPlayingVisual(true);
+      if (statusEl) statusEl.textContent = `Memutar: "${item.fullText}"...`;
+      const res = await playSoundTrackOnce(trackUrl, token, 1000);
+      if (state.sessionToken !== token) return;
+      setSentenceButtonPlayingVisual(false);
+      if (statusEl) {
+        statusEl.textContent = res.ok ? "Selesai memutar audio." : "Audio belum tersedia untuk item ini.";
+      }
+    }
+
+    async function playWordOnceCycle(word, expectedToken) {
+      dom.btnReplayWord.disabled = true;
       if (state.sessionToken !== expectedToken) return false;
       dom.repeatCounterBadge.textContent = "Putaran Suara: 1 / 1";
       dom.audioStatusText.textContent = `Mendengarkan kata "${word}"...`;
       setSpeakerPulse(true);
-
-      const res = await playSoundTrackOnce(trackUrl, expectedToken, FALLBACK_BEAT_DURATION_MS);
+      const res = await playSoundTrackOnce(buildWordTrackUrl(word), expectedToken, FALLBACK_BEAT_DURATION_MS);
       setSpeakerPulse(false);
       if (res.aborted || state.sessionToken !== expectedToken) return false;
-
       dom.btnReplayWord.disabled = false;
-      if (res.ok) {
-        dom.audioStatusText.textContent = `Selesai memutar kata "${word}".`;
-      } else {
-        dom.audioStatusText.textContent = `Ketukan visual selesai untuk kata "${word}".`;
-      }
-
+      dom.audioStatusText.textContent = res.ok ? `Selesai memutar kata "${word}".` : `Ketukan visual selesai untuk "${word}".`;
       return true;
     }
 
-    /**
-     * =========================================================================
-     * 5. MEMILIH 6 KALIMAT UNTUK GILIRAN SISWA AKTIF
-     * =========================================================================
-     */
+    /* =========================================================
+       PENYUSUNAN ITEM PER GILIRAN
+       ========================================================= */
     function buildSixSentencesForTurn() {
-      if (state.sentenceOrder === "sequential") {
-        return BASE_SENTENCES.slice(0, SENTENCES_PER_STUDENT);
-      }
-      const shuffled = shuffleArray([...BASE_SENTENCES]);
-      return shuffled.slice(0, SENTENCES_PER_STUDENT);
+      if (state.sentenceOrder === "sequential") return BASE_SENTENCES.slice(0, SENTENCES_PER_STUDENT);
+      return shuffleArray([...BASE_SENTENCES]).slice(0, SENTENCES_PER_STUDENT);
+    }
+    function buildSixWordsForTurn() {
+      const pool = [...WORD_BANK];
+      if (state.sentenceOrder === "sequential") return pool.slice(0, SENTENCES_PER_STUDENT);
+      return shuffleArray(pool).slice(0, SENTENCES_PER_STUDENT);
     }
 
+    /* =========================================================
+       SETUP → START
+       ========================================================= */
     function startGameFromSetup() {
-      const parsedNames = parseStudentNames(dom.studentNamesInput.value);
-
-      if (parsedNames.length === 0) {
-        triggerStudentValidationAlert();
-        return;
-      }
-
+      const names = parseStudentNames(dom.studentNamesInput.value);
+      if (names.length === 0) { triggerStudentValidationAlert(); return; }
       clearStudentValidationAlert();
-
-      const selectedMode = document.querySelector('input[name="gameMode"]:checked')?.value || "reading";
-      const selectedOrder = document.querySelector('input[name="sentenceOrder"]:checked')?.value || "random";
-
+      const mode = document.querySelector('input[name="gameMode"]:checked')?.value || "reading";
+      const order = document.querySelector('input[name="sentenceOrder"]:checked')?.value || "random";
       hardStopAllMediaAndTimers();
-
-      state.gameMode = selectedMode;
-      state.sentenceOrder = selectedOrder;
-      state.allStudents = [...parsedNames];
-      state.remainingStudentPool = [...state.allStudents];
-      state.completedStudentsCount = 0;
-      state.currentStudent = "";
-      state.totalClassScore = 0;
-      state.totalSentencesPlayed = 0;
-      state.studentCategoryRecords = {
-        lancar: [],
-        kurang: [],
-        tidak: []
-      };
+      state.gameMode = mode; state.sentenceOrder = order;
+      state.allStudents = [...names]; state.remainingStudentPool = [...names];
+      state.completedStudentsCount = 0; state.currentStudent = "";
+      state.totalClassScore = 0; state.totalSentencesPlayed = 0;
+      state.studentCategoryRecords = { lancar:[], kurang:[], tidak:[] };
       state.isTransitioning = false;
-
       dom.scoreDisplay.textContent = "0";
       renderSidePanels();
-
       dom.setupScreen.classList.add("hidden");
       dom.endScreenSection.classList.add("hidden");
       dom.mainGameLayout.classList.remove("hidden");
       dom.btnBackToSetup.classList.remove("hidden");
       dom.teacherGradingPanel.classList.remove("hidden");
-
       beginShuffleStudentStage();
     }
 
-    function prepareStudentTurn(studentName, autoStartImmediately = true) {
-      state.currentStudent = studentName;
-      state.turnSentences = buildSixSentencesForTurn();
-      state.sentenceIndex = 0;
-      state.wordIndex = 0;
-      state.currentTurnStats = {
-        points: 0,
-        lancar: 0,
-        kurang: 0,
-        tidak: 0
-      };
+    function prepareStudentTurn(name, autoStart = true) {
+      state.currentStudent = name;
+      state.sentenceIndex = 0; state.wordIndex = 0;
+      state.currentTurnStats = { points:0, lancar:0, kurang:0, tidak:0 };
 
-      dom.activeStudentPill.textContent = studentName;
-      dom.studentTurnScorePill.textContent = "0 poin";
-
-      if (autoStartImmediately) {
-        launchCurrentSentenceInMode();
+      if (state.gameMode === "letters") {
+        state.turnWords = buildSixWordsForTurn();
+        state.turnSentences = state.turnWords.map(w => ({
+          id: 0, topic: "Susun Huruf", fullText: w, word: w, words: w.split('')
+        }));
+      } else {
+        state.turnSentences = buildSixSentencesForTurn();
+        state.turnWords = [];
       }
+
+      dom.activeStudentPill.textContent = name;
+      dom.studentTurnScorePill.textContent = "0 poin";
+      if (autoStart) launchCurrentSentenceInMode();
     }
 
     function launchCurrentSentenceInMode() {
-      if (state.gameMode === "scramble") {
-        startSentenceScrambleStage();
-      } else {
-        startWordByWordSequence(0);
-      }
+      if (state.gameMode === "scramble") startSentenceScrambleStage();
+      else if (state.gameMode === "letters") startLetterGameStage();
+      else startWordByWordSequence(0);
     }
 
-    /**
-     * =========================================================================
-     * 6. TAHAP ACAK NAMA SISWA (UNTUK GILIRAN 6 KALIMAT)
-     * =========================================================================
-     */
+    /* =========================================================
+       SHUFFLE NAMA SISWA
+       ========================================================= */
     function beginShuffleStudentStage() {
       hardStopAllMediaAndTimers();
       const token = state.sessionToken;
-
-      state.stage = "shuffle";
-      state.isTransitioning = false;
-
-      if (state.remainingStudentPool.length === 0) {
-        state.remainingStudentPool = [...state.allStudents];
-      }
+      state.stage = "shuffle"; state.isTransitioning = false;
+      if (state.remainingStudentPool.length === 0) state.remainingStudentPool = [...state.allStudents];
 
       hideAllCenterViews();
       dom.shuffleStageView.classList.remove("hidden");
       dom.teacherGradingPanel.classList.remove("hidden");
-
-      dom.mainCenterCard.className =
-        "pop-in w-full bg-white rounded-[2rem] shadow-xl border-4 border-amber-300 px-5 py-7 sm:px-8 sm:py-9 min-h-[320px] sm:min-h-[360px] flex flex-col items-center justify-center text-center transition-colors duration-300";
-
+      dom.mainCenterCard.className = "pop-in w-full bg-white rounded-[2rem] shadow-xl border-4 border-amber-300 px-5 py-7 sm:px-8 sm:py-9 min-h-[320px] sm:min-h-[360px] flex flex-col items-center justify-center text-center transition-colors duration-300";
       dom.shuffleStatusBadge.textContent = "Mengacak Nama Siswa yang Maju...";
-      dom.shuffleStatusBadge.className =
-        "px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs sm:text-sm font-bold border border-amber-300";
+      dom.shuffleStatusBadge.className = "px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs sm:text-sm font-bold border border-amber-300";
       dom.rollingNameBox.classList.add("rolling-active");
       dom.shuffleActionButtons.classList.add("hidden");
       dom.shuffleInstructionText.textContent = "Siap-siap! Nama siswa sedang diacak...";
       dom.activeStudentPill.textContent = "Mengacak...";
       dom.studentTurnScorePill.textContent = "0 poin";
-
-      updateTopProgressUI();
-      setGradingButtonsEnabled(false);
+      updateTopProgressUI(); setGradingButtonsEnabled(false);
       dom.gradingHint.textContent = "Menunggu siswa terpilih...";
       triggerCenterCardPop();
 
       let tick = 0;
       const rollInterval = safeInterval(() => {
         if (state.sessionToken !== token) return;
-        const candidate = state.allStudents[tick % state.allStudents.length];
-        dom.rollingNameDisplay.textContent = candidate;
-        tick += 1;
+        dom.rollingNameDisplay.textContent = state.allStudents[tick % state.allStudents.length];
+        tick++;
       }, 75);
 
       safeTimeout(() => {
         if (state.sessionToken !== token) return;
         clearInterval(rollInterval);
-        activeIntervals = activeIntervals.filter((id) => id !== rollInterval);
-
-        const randomIdx = Math.floor(Math.random() * state.remainingStudentPool.length);
-        const chosenStudent = state.remainingStudentPool[randomIdx];
-        state.remainingStudentPool.splice(randomIdx, 1);
-
-        prepareStudentTurn(chosenStudent, false);
-
+        activeIntervals = activeIntervals.filter(id => id !== rollInterval);
+        const idx = Math.floor(Math.random() * state.remainingStudentPool.length);
+        const chosen = state.remainingStudentPool[idx];
+        state.remainingStudentPool.splice(idx, 1);
+        prepareStudentTurn(chosen, false);
         dom.rollingNameBox.classList.remove("rolling-active");
-        dom.rollingNameDisplay.textContent = chosenStudent;
+        dom.rollingNameDisplay.textContent = chosen;
         dom.shuffleStatusBadge.textContent = "Siswa Terpilih Maju ke Depan!";
-        dom.shuffleStatusBadge.className =
-          "px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-bold border border-emerald-300";
-
-        const modeLabel = state.gameMode === "scramble" ? "menyusun 6 kalimat acak" : "membaca 6 kalimat";
-        dom.shuffleInstructionText.innerHTML = `Ayo <strong class="text-sky-800">${escapeHtml(
-          chosenStudent
-        )}</strong>, maju ke depan untuk ${modeLabel}!`;
+        dom.shuffleStatusBadge.className = "px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-bold border border-emerald-300";
+        const label = state.gameMode === "letters" ? "menyusun 6 kata"
+                    : state.gameMode === "scramble" ? "menyusun 6 kalimat"
+                    : "membaca 6 kalimat";
+        dom.shuffleInstructionText.innerHTML = `Ayo <strong class="text-sky-800">${escapeHtml(chosen)}</strong>, maju ke depan untuk ${label}!`;
         dom.shuffleActionButtons.classList.remove("hidden");
-
         safeTimeout(() => {
           if (state.sessionToken !== token || state.stage !== "shuffle") return;
           launchCurrentSentenceInMode();
@@ -1577,296 +982,578 @@
     }
 
     function hideAllCenterViews() {
-      dom.shuffleStageView.classList.add("hidden");
-      dom.wordStageView.classList.add("hidden");
-      dom.sentenceStageView.classList.add("hidden");
-      dom.scrambleStageView.classList.add("hidden");
-      dom.studentTurnSummaryView.classList.add("hidden");
+      ["shuffleStageView","wordStageView","sentenceStageView","scrambleStageView","letterStageView","studentTurnSummaryView"].forEach(id => dom[id].classList.add("hidden"));
     }
 
-    /**
-     * =========================================================================
-     * 7. MODE 1: MEMBACA KALIMAT (KATA PER KATA 1X -> KALIMAT UTUH + TOMBOL SUARA)
-     * =========================================================================
-     */
+    /* =========================================================
+       MODE 1: MEMBACA
+       ========================================================= */
     async function startWordByWordSequence(startIdx = 0) {
       hardStopAllMediaAndTimers();
       const token = state.sessionToken;
-      const sentenceObj = state.turnSentences[state.sentenceIndex];
-
-      state.stage = "word";
-      updateTopProgressUI();
-
+      const item = state.turnSentences[state.sentenceIndex];
+      state.stage = "word"; updateTopProgressUI();
       hideAllCenterViews();
       dom.wordStageView.classList.remove("hidden");
-
-      dom.mainCenterCard.className =
-        "pop-in w-full bg-white rounded-[2rem] shadow-xl border-4 border-sky-200 px-5 py-7 sm:px-8 sm:py-9 min-h-[320px] sm:min-h-[360px] flex flex-col items-center justify-center text-center transition-colors duration-300";
-
+      dom.mainCenterCard.className = "pop-in w-full bg-white rounded-[2rem] shadow-xl border-4 border-sky-200 px-5 py-7 sm:px-8 sm:py-9 min-h-[320px] sm:min-h-[360px] flex flex-col items-center justify-center text-center transition-colors duration-300";
       setGradingButtonsEnabled(false);
       dom.gradingHint.textContent = "Menunggu pengenalan kata selesai...";
-
-      for (let i = startIdx; i < sentenceObj.words.length; i++) {
+      for (let i = startIdx; i < item.words.length; i++) {
         if (state.sessionToken !== token) return;
-
         state.wordIndex = i;
-        const word = sentenceObj.words[i];
-
-        dom.wordPositionBadge.textContent = `Kata ${i + 1} dari ${sentenceObj.words.length}`;
-        dom.currentWordText.textContent = word;
+        dom.wordPositionBadge.textContent = `Kata ${i+1} dari ${item.words.length}`;
+        dom.currentWordText.textContent = item.words[i];
         triggerCenterCardPop();
-
-        const completedOnce = await playWordOnceCycle(word, token);
-        if (!completedOnce || state.sessionToken !== token) return;
-
-        if (i + 1 < sentenceObj.words.length) {
+        const ok = await playWordOnceCycle(item.words[i], token);
+        if (!ok || state.sessionToken !== token) return;
+        if (i + 1 < item.words.length) {
           dom.audioStatusText.textContent = "Bersiap ke kata berikutnya...";
-          const okBetweenWords = await waitWithToken(BETWEEN_WORD_DELAY_MS, token);
-          if (!okBetweenWords) return;
+          if (!await waitWithToken(BETWEEN_WORD_DELAY_MS, token)) return;
         } else {
-          const okBeforeSentence = await waitWithToken(500, token);
-          if (!okBeforeSentence) return;
+          if (!await waitWithToken(500, token)) return;
         }
       }
-
-      if (state.sessionToken === token) {
-        enterFullSentenceVisualStage();
-      }
+      if (state.sessionToken === token) enterFullSentenceVisualStage();
     }
 
     function enterFullSentenceVisualStage() {
       hardStopAllMediaAndTimers();
-      const sentenceObj = state.turnSentences[state.sentenceIndex];
-
-      state.stage = "sentence";
-      updateTopProgressUI();
-
+      const item = state.turnSentences[state.sentenceIndex];
+      state.stage = "sentence"; updateTopProgressUI();
       hideAllCenterViews();
       dom.sentenceStageView.classList.remove("hidden");
-
-      dom.mainCenterCard.className =
-        "pop-in w-full bg-gradient-to-b from-white to-emerald-50/50 rounded-[2rem] shadow-xl border-4 border-emerald-400 px-5 py-7 sm:px-8 sm:py-9 min-h-[320px] sm:min-h-[360px] flex flex-col items-center justify-center text-center transition-colors duration-300";
-
+      dom.mainCenterCard.className = "pop-in w-full bg-gradient-to-b from-white to-emerald-50/50 rounded-[2rem] shadow-xl border-4 border-emerald-400 px-5 py-7 sm:px-8 sm:py-9 min-h-[320px] sm:min-h-[360px] flex flex-col items-center justify-center text-center transition-colors duration-300";
       dom.sentenceStudentName.textContent = state.currentStudent;
-      dom.fullSentenceText.textContent = sentenceObj.fullText;
-      dom.sentenceAudioStatusText.textContent = "Klik tombol di atas jika siswa perlu mendengar contoh kalimat.";
-
+      dom.fullSentenceText.textContent = item.fullText;
+      dom.sentenceAudioStatusText.textContent = "Klik tombol di atas jika perlu mendengar contoh kalimat.";
       setGradingButtonsEnabled(true);
-      dom.gradingHint.textContent = `Nilai bacaan ${state.currentStudent} (Kalimat ${state.sentenceIndex + 1} / ${SENTENCES_PER_STUDENT}).`;
+      dom.gradingHint.textContent = `Nilai bacaan ${state.currentStudent} (Item ${state.sentenceIndex+1} / ${SENTENCES_PER_STUDENT}).`;
       triggerCenterCardPop();
     }
 
-    /**
-     * =========================================================================
-     * 8. MODE 2: MENYUSUN KALIMAT ACAK (INTERAKTIF + SUARA PER KATA & KALIMAT)
-     * =========================================================================
-     */
+    /* =========================================================
+       MODE 2: SUSUN KALIMAT (dengan animasi B1–B9)
+       ========================================================= */
     function startSentenceScrambleStage() {
       hardStopAllMediaAndTimers();
-      const sentenceObj = state.turnSentences[state.sentenceIndex];
-
-      state.stage = "scramble";
-      updateTopProgressUI();
-
+      const item = state.turnSentences[state.sentenceIndex];
+      state.stage = "scramble"; updateTopProgressUI();
       hideAllCenterViews();
       dom.scrambleStageView.classList.remove("hidden");
-
-      dom.mainCenterCard.className =
-        "pop-in w-full bg-gradient-to-b from-white to-violet-50/40 rounded-[2rem] shadow-xl border-4 border-violet-300 px-5 py-6 sm:px-8 sm:py-8 min-h-[320px] sm:min-h-[360px] flex flex-col items-center justify-center text-center transition-colors duration-300";
-
+      dom.mainCenterCard.className = "pop-in w-full bg-gradient-to-b from-white to-violet-50/40 rounded-[2rem] shadow-xl border-4 border-violet-300 px-5 py-6 sm:px-8 sm:py-8 min-h-[320px] sm:min-h-[360px] flex flex-col items-center justify-center text-center transition-colors duration-300";
       dom.scrambleStudentName.textContent = state.currentStudent;
-      dom.scrambleAudioStatusText.textContent = 'Klik kartu kata untuk mendengar bunyinya atau tekan "Dengarkan Kalimat Lagi".';
+      dom.scrambleAudioStatusText.textContent = 'Klik kartu kata untuk mendengar bunyinya atau tekan "Dengarkan Lagi".';
       dom.scrambleFeedbackBanner.classList.add("hidden");
-
-      const indexedWords = sentenceObj.words.map((w, idx) => ({
-        uid: `tile-${idx}`,
-        word: w,
-        placed: false
-      }));
-
-      let shuffledTiles = shuffleArray([...indexedWords]);
-      if (sentenceObj.words.length > 1) {
-        const originalJoined = sentenceObj.words.join(" ");
+      const indexed = item.words.map((w, idx) => ({ uid:`tile-${idx}`, word:w, placed:false }));
+      let shuffled = shuffleArray([...indexed]);
+      if (item.words.length > 1) {
+        const orig = item.words.join(" ");
         let guard = 0;
-        while (shuffledTiles.map((t) => t.word).join(" ") === originalJoined && guard < 10) {
-          shuffledTiles = shuffleArray([...indexedWords]);
-          guard += 1;
-        }
+        while (shuffled.map(t => t.word).join(" ") === orig && guard < 10) { shuffled = shuffleArray([...indexed]); guard++; }
       }
-
-      state.scrambleTiles = shuffledTiles;
+      state.scrambleTiles = shuffled;
       state.scrambleSelectedIds = [];
-
-      renderScrambleZones();
-
+      renderScrambleZones(true); // B1: animate deal-in
       setGradingButtonsEnabled(true);
-      dom.gradingHint.textContent = `Nilai kemampuan ${state.currentStudent} menyusun kalimat (${state.sentenceIndex + 1} / ${SENTENCES_PER_STUDENT}).`;
+      dom.gradingHint.textContent = `Nilai kemampuan ${state.currentStudent} menyusun kalimat (${state.sentenceIndex+1} / ${SENTENCES_PER_STUDENT}).`;
       triggerCenterCardPop();
     }
 
-    function renderScrambleZones() {
+    function renderScrambleZones(animateDeal = false) {
       if (state.scrambleSelectedIds.length === 0) {
-        dom.scrambleAnswerZone.innerHTML =
-          '<span class="text-xs sm:text-sm text-slate-400 italic">Klik kartu kata acak di bawah...</span>';
+        dom.scrambleAnswerZone.innerHTML = '<span class="text-xs sm:text-sm text-slate-400 italic">Klik kartu kata acak di bawah...</span>';
       } else {
-        dom.scrambleAnswerZone.innerHTML = state.scrambleSelectedIds
-          .map((uid, posIdx) => {
-            const tile = state.scrambleTiles.find((t) => t.uid === uid);
-            if (!tile) return "";
-            return `
-              <button
-                type="button"
-                data-action="remove-tile"
-                data-uid="${tile.uid}"
-                class="btn-tactile inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-display text-lg sm:text-2xl font-bold shadow-sm border-b-4 border-sky-700 cursor-pointer"
-                title="Klik untuk mengembalikan kata ini"
-              >
-                <span class="text-xs font-sans bg-white/25 px-1.5 py-0.5 rounded-md">${posIdx + 1}</span>
-                <span>${escapeHtml(tile.word)}</span>
-              </button>`;
-          })
-          .join("");
+        dom.scrambleAnswerZone.innerHTML = state.scrambleSelectedIds.map((uid, pos) => {
+          const t = state.scrambleTiles.find(x => x.uid === uid);
+          if (!t) return "";
+          return `<button type="button" data-action="remove-tile" data-uid="${t.uid}" class="btn-tactile inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-display text-lg sm:text-2xl font-bold shadow-sm border-b-4 border-sky-700 cursor-pointer" title="Klik untuk melepas"><span class="text-xs font-sans bg-white/25 px-1.5 py-0.5 rounded-md">${pos+1}</span><span>${escapeHtml(t.word)}</span></button>`;
+        }).join("");
       }
-
-      const availableTiles = state.scrambleTiles.filter((t) => !t.placed);
-      if (availableTiles.length === 0) {
-        dom.scrambleBankZone.innerHTML =
-          '<span class="text-xs sm:text-sm text-emerald-700 font-semibold">Semua kata sudah disusun! Klik "Periksa Jawaban".</span>';
+      const avail = state.scrambleTiles.filter(t => !t.placed);
+      if (avail.length === 0) {
+        dom.scrambleBankZone.innerHTML = '<span class="text-xs sm:text-sm text-emerald-700 font-semibold">Semua kata sudah disusun! Klik "Periksa Jawaban".</span>';
       } else {
-        dom.scrambleBankZone.innerHTML = availableTiles
-          .map(
-            (tile) => `
-            <button
-              type="button"
-              data-action="pick-tile"
-              data-uid="${tile.uid}"
-              class="btn-tactile inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white hover:bg-amber-100 text-slate-800 font-display text-lg sm:text-2xl font-bold shadow-sm border-2 border-amber-300 border-b-4 cursor-pointer"
-            >
-              <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-              </svg>
-              <span>${escapeHtml(tile.word)}</span>
-            </button>`
-          )
-          .join("");
+        dom.scrambleBankZone.innerHTML = avail.map(t => `
+          <button type="button" data-action="pick-tile" data-uid="${t.uid}" class="btn-tactile inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white hover:bg-amber-100 text-slate-800 font-display text-lg sm:text-2xl font-bold shadow-sm border-2 border-amber-300 border-b-4 cursor-pointer">
+            <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+            <span>${escapeHtml(t.word)}</span>
+          </button>`).join("");
+      }
+      // B1: deal-in animation
+      if (animateDeal && !PREFERS_REDUCED_MOTION) {
+        requestAnimationFrame(() => {
+          dom.scrambleBankZone.querySelectorAll('[data-action="pick-tile"]').forEach((el, i) => {
+            el.style.animation = `letterDealIn 300ms cubic-bezier(0.34,1.56,0.64,1) ${i*50}ms both`;
+          });
+        });
       }
     }
 
     async function handlePickScrambleTile(uid) {
       if (state.stage !== "scramble" || state.isTransitioning) return;
-      const tile = state.scrambleTiles.find((t) => t.uid === uid && !t.placed);
+      const tile = state.scrambleTiles.find(t => t.uid === uid && !t.placed);
       if (!tile) return;
-
+      // FLIP: capture source position BEFORE re-render
+      const srcEl = document.querySelector(`[data-uid="${uid}"]`);
+      const srcRect = srcEl ? srcEl.getBoundingClientRect() : null;
       tile.placed = true;
       state.scrambleSelectedIds.push(uid);
       dom.scrambleFeedbackBanner.classList.add("hidden");
       renderScrambleZones();
-
+      // B2: fly to answer zone
+      flyToNewPosition(uid, srcRect);
+      // Audio
       const token = state.sessionToken;
-      const trackUrl = buildWordTrackUrl(tile.word);
       dom.scrambleAudioStatusText.textContent = `Mendengarkan kata "${tile.word}"...`;
-      const res = await playSoundTrackOnce(trackUrl, token, 400);
+      const res = await playSoundTrackOnce(buildWordTrackUrl(tile.word), token, 400);
       if (state.sessionToken === token) {
-        dom.scrambleAudioStatusText.textContent = res.ok
-          ? `Kata "${tile.word}" diputar.`
-          : `Suara kata "${tile.word}" belum tersedia.`;
+        dom.scrambleAudioStatusText.textContent = res.ok ? `Kata "${tile.word}" diputar.` : `Suara kata "${tile.word}" belum tersedia.`;
       }
     }
 
     function handleRemoveScrambleTile(uid) {
       if (state.stage !== "scramble" || state.isTransitioning) return;
-      const tile = state.scrambleTiles.find((t) => t.uid === uid && t.placed);
+      const tile = state.scrambleTiles.find(t => t.uid === uid && t.placed);
       if (!tile) return;
-
+      const srcEl = document.querySelector(`[data-uid="${uid}"]`);
+      const srcRect = srcEl ? srcEl.getBoundingClientRect() : null;
       tile.placed = false;
-      state.scrambleSelectedIds = state.scrambleSelectedIds.filter((id) => id !== uid);
+      state.scrambleSelectedIds = state.scrambleSelectedIds.filter(id => id !== uid);
       dom.scrambleFeedbackBanner.classList.add("hidden");
       renderScrambleZones();
+      // B3: fly back to bank
+      flyToNewPosition(uid, srcRect);
     }
 
     function handleResetScramble() {
       if (state.stage !== "scramble" || state.isTransitioning) return;
-      state.scrambleTiles.forEach((t) => {
-        t.placed = false;
-      });
+      state.scrambleTiles.forEach(t => { t.placed = false; });
       state.scrambleSelectedIds = [];
       dom.scrambleFeedbackBanner.classList.add("hidden");
-      renderScrambleZones();
+      // B7: rotate-fade then re-deal
+      if (!PREFERS_REDUCED_MOTION) {
+        const answerTiles = dom.scrambleAnswerZone.querySelectorAll('button');
+        answerTiles.forEach(el => {
+          el.style.transition = 'transform 260ms ease, opacity 260ms ease';
+          el.style.transform = 'rotate(180deg) scale(0.6)';
+          el.style.opacity = '0';
+        });
+        setTimeout(() => { renderScrambleZones(true); }, 260);
+      } else {
+        renderScrambleZones(true);
+      }
     }
 
     function handleCheckScrambleAnswer() {
       if (state.stage !== "scramble") return;
-      const sentenceObj = state.turnSentences[state.sentenceIndex];
-
-      if (state.scrambleSelectedIds.length < sentenceObj.words.length) {
-        dom.scrambleFeedbackBanner.className =
-          "w-full rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold border bg-amber-50 border-amber-300 text-amber-800";
-        dom.scrambleFeedbackBanner.textContent = `Susunan belum lengkap! Masih ada ${
-          sentenceObj.words.length - state.scrambleSelectedIds.length
-        } kata yang belum dipindahkan.`;
+      const item = state.turnSentences[state.sentenceIndex];
+      if (state.scrambleSelectedIds.length < item.words.length) {
+        dom.scrambleFeedbackBanner.className = "w-full rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold border bg-amber-50 border-amber-300 text-amber-800";
+        dom.scrambleFeedbackBanner.textContent = `Susunan belum lengkap! Masih ada ${item.words.length - state.scrambleSelectedIds.length} kata yang belum dipindahkan.`;
         dom.scrambleFeedbackBanner.classList.remove("hidden");
         return;
       }
+      const arranged = state.scrambleSelectedIds.map(uid => state.scrambleTiles.find(x => x.uid === uid)?.word.toLowerCase() || "");
+      const target = item.words.map(w => w.toLowerCase());
+      const ok = arranged.length === target.length && arranged.every((w, i) => w === target[i]);
 
-      const arrangedWords = state.scrambleSelectedIds.map((uid) => {
-        const t = state.scrambleTiles.find((item) => item.uid === uid);
-        return t ? t.word.toLowerCase() : "";
-      });
-      const targetWords = sentenceObj.words.map((w) => w.toLowerCase());
-      const isExactMatch =
-        arrangedWords.length === targetWords.length &&
-        arrangedWords.every((w, idx) => w === targetWords[idx]);
-
-      if (isExactMatch) {
-        dom.scrambleFeedbackBanner.className =
-          "w-full rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold border bg-emerald-100 border-emerald-400 text-emerald-900";
-        dom.scrambleFeedbackBanner.textContent = `Hebat! Susunan kalimat tepat: "${sentenceObj.fullText}" — Silakan guru berikan nilai di bawah.`;
+      if (ok) {
+        dom.scrambleFeedbackBanner.className = "w-full rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold border bg-emerald-100 border-emerald-400 text-emerald-900";
+        dom.scrambleFeedbackBanner.textContent = `Hebat! Susunan tepat: "${item.fullText}" — Silakan guru berikan nilai.`;
         dom.scrambleFeedbackBanner.classList.remove("hidden");
+        // B6: wave + confetti
+        const tiles = dom.scrambleAnswerZone.querySelectorAll('button');
+        tiles.forEach((el, i) => {
+          if (!PREFERS_REDUCED_MOTION) el.style.animation = `letterWave 400ms cubic-bezier(0.34,1.56,0.64,1) ${i*70}ms`;
+        });
+        spawnConfetti(dom.scrambleAnswerZone, 14);
+        if (!PREFERS_REDUCED_MOTION) {
+          dom.scrambleAnswerZone.style.transition = 'box-shadow 700ms ease-out';
+          dom.scrambleAnswerZone.style.boxShadow = '0 0 0 12px rgba(16,185,129,0.18)';
+          setTimeout(() => { dom.scrambleAnswerZone.style.boxShadow = ''; dom.scrambleAnswerZone.style.transition = ''; }, 700);
+        }
       } else {
-        dom.scrambleFeedbackBanner.className =
-          "w-full rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold border bg-rose-100 border-rose-300 text-rose-800";
-        dom.scrambleFeedbackBanner.textContent =
-          "Urutan kata belum tepat. Coba klik kata di kotak atas untuk menukar posisinya, atau tekan 'Dengarkan Kalimat Lagi'.";
+        // B5: enhanced wrong
+        dom.scrambleFeedbackBanner.className = "w-full rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold border bg-rose-100 border-rose-300 text-rose-800";
+        dom.scrambleFeedbackBanner.textContent = "Urutan kata belum tepat. Coba klik kata di kotak atas untuk melepas, atau tekan 'Dengarkan Lagi'.";
         dom.scrambleFeedbackBanner.classList.remove("hidden");
-
         dom.scrambleAnswerZone.classList.remove("shake-gentle");
         void dom.scrambleAnswerZone.offsetWidth;
         dom.scrambleAnswerZone.classList.add("shake-gentle");
+        if (!PREFERS_REDUCED_MOTION) {
+          let f = 0;
+          const flash = () => {
+            dom.scrambleAnswerZone.style.borderColor = f % 2 === 0 ? '#f43f5e' : '';
+            f++;
+            if (f < 4) setTimeout(flash, 150);
+          };
+          flash();
+        }
       }
     }
 
-    /**
-     * =========================================================================
-     * 9. PENILAIAN MANUAL OLEH GURU & REKAP PER GILIRAN 6 KALIMAT SISWA
-     * =========================================================================
-     */
-    function handleTeacherGrade(categoryKey) {
-      if ((state.stage !== "sentence" && state.stage !== "scramble") || state.isTransitioning) {
+    /* =========================================================
+       MODE 3: SUSUN HURUF (BARU)
+       ========================================================= */
+    async function startLetterGameStage() {
+      hardStopAllMediaAndTimers();
+      const token = state.sessionToken;
+      const item = state.turnSentences[state.sentenceIndex];
+      const word = item.word;
+
+      state.stage = "letters";
+      state.letterState = {
+        tiles: [],
+        slotCount: word.length,
+        word: word,
+        attempts: 0,
+        hintsUsed: 0,
+        solved: false,
+        rolling: false
+      };
+
+      updateTopProgressUI();
+      hideAllCenterViews();
+      dom.letterStageView.classList.remove("hidden");
+      dom.mainCenterCard.className = "pop-in w-full bg-gradient-to-b from-white to-fuchsia-50/40 rounded-[2rem] shadow-xl border-4 border-fuchsia-300 px-5 py-6 sm:px-8 sm:py-8 min-h-[320px] sm:min-h-[360px] flex flex-col items-center justify-center text-center transition-colors duration-300";
+
+      dom.letterStudentName.textContent = state.currentStudent;
+      dom.letterAttemptBadge.textContent = "Percobaan: 0";
+      dom.letterHintChip.classList.add("hidden");
+      dom.letterFeedbackBanner.classList.add("hidden");
+      dom.letterAudioStatusText.textContent = 'Klik huruf di bank untuk memasang, atau klik slot untuk melepas.';
+
+      // Create tiles with uids
+      let letters = word.split('').map((ch, i) => ({ uid:`lt-${i}`, letter: ch.toUpperCase(), placedAt: -1 }));
+      // Shuffle
+      let shuffled = shuffleArray([...letters]);
+      let guard = 0;
+      while (shuffled.map(t => t.letter.toLowerCase()).join('') === word && guard < 10) {
+        shuffled = shuffleArray([...letters]); guard++;
+      }
+      state.letterState.tiles = shuffled;
+      state.letterState.slotCount = word.length;
+
+      renderLetterZones();
+
+      setGradingButtonsEnabled(false);
+      dom.gradingHint.textContent = `Nilai kemampuan ${state.currentStudent} menyusun huruf (${state.sentenceIndex+1} / ${SENTENCES_PER_STUDENT}).`;
+
+      // A1: Rolling animation on bank letters
+      if (!PREFERS_REDUCED_MOTION) {
+        await runLetterRollAnimation(token);
+      }
+      if (state.sessionToken !== token) return;
+      state.letterState.rolling = false;
+      renderLetterZones();
+      triggerCenterCardPop();
+    }
+
+    async function runLetterRollAnimation(token) {
+      state.letterState.rolling = true;
+      const bankTiles = dom.letterBankZone.querySelectorAll('.letter-bank-tile');
+      bankTiles.forEach(el => el.classList.add('letter-rolling'));
+
+      const rollId = safeInterval(() => {
+        if (state.sessionToken !== token) return;
+        bankTiles.forEach(el => {
+          const span = el.querySelector('.letter-text');
+          if (span) span.textContent = String.fromCharCode(65 + Math.floor(Math.random()*26));
+        });
+      }, 60);
+
+      await waitWithToken(LETTER_ROLL_MS, token);
+      clearInterval(rollId);
+      activeIntervals = activeIntervals.filter(id => id !== rollId);
+
+      // Settle back to actual letters
+      bankTiles.forEach((el, i) => {
+        const span = el.querySelector('.letter-text');
+        const tile = state.letterState.tiles[i];
+        if (span && tile) span.textContent = tile.letter;
+        el.classList.remove('letter-rolling');
+        el.classList.add('letter-settled');
+      });
+    }
+
+    function renderLetterZones() {
+      // Slots
+      const slotsHtml = [];
+      for (let i = 0; i < state.letterState.slotCount; i++) {
+        const tile = state.letterState.tiles.find(t => t.placedAt === i);
+        if (tile) {
+          slotsHtml.push(`
+            <button type="button" data-action="remove-letter" data-letter-uid="${tile.uid}" class="btn-tactile w-11 h-13 sm:w-14 sm:h-16 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-display text-2xl sm:text-3xl font-bold shadow border-b-4 border-sky-700 cursor-pointer flex items-center justify-center transition-transform">
+              <span class="letter-text">${tile.letter}</span>
+            </button>`);
+        } else {
+          slotsHtml.push(`
+            <div class="letter-slot-empty w-11 h-13 sm:w-14 sm:h-16 rounded-xl bg-sky-50 border-2 border-dashed border-sky-300 flex items-center justify-center text-slate-300 font-display text-2xl sm:text-3xl font-bold">
+              ?
+            </div>`);
+        }
+      }
+      dom.letterSlotRow.innerHTML = slotsHtml.join("");
+
+      // Idle pulse on first empty slot
+      const firstEmpty = dom.letterSlotRow.querySelector('.letter-slot-empty');
+      if (firstEmpty && !state.letterState.solved && !PREFERS_REDUCED_MOTION) {
+        firstEmpty.classList.add('slot-idle-pulse');
+      }
+
+      // Bank
+      const bankTiles = state.letterState.tiles.filter(t => t.placedAt === -1);
+      if (bankTiles.length === 0) {
+        dom.letterBankZone.innerHTML = '<span class="text-xs sm:text-sm text-emerald-700 font-semibold">Semua huruf sudah dipasang! Klik "Periksa".</span>';
+      } else {
+        dom.letterBankZone.innerHTML = bankTiles.map(t => `
+          <button type="button" data-action="pick-letter" data-letter-uid="${t.uid}" class="letter-bank-tile btn-tactile inline-flex items-center justify-center w-11 h-13 sm:w-14 sm:h-16 rounded-xl bg-white hover:bg-amber-100 text-slate-800 font-display text-2xl sm:text-3xl font-bold shadow-sm border-2 border-amber-300 border-b-4 cursor-pointer disabled:opacity-60">
+            <span class="letter-text">${t.letter}</span>
+          </button>`).join("");
+      }
+    }
+
+    async function handlePickLetter(uid) {
+      if (state.stage !== "letters" || state.isTransitioning || state.letterState.solved) return;
+      const tile = state.letterState.tiles.find(t => t.uid === uid && t.placedAt === -1);
+      if (!tile) return;
+
+      // Find first empty slot
+      let slotIdx = -1;
+      for (let i = 0; i < state.letterState.slotCount; i++) {
+        if (!state.letterState.tiles.some(t => t.placedAt === i)) { slotIdx = i; break; }
+      }
+      if (slotIdx === -1) return; // all slots filled
+
+      // Capture source BEFORE render
+      const srcEl = document.querySelector(`[data-letter-uid="${uid}"]`);
+      const srcRect = srcEl ? srcEl.getBoundingClientRect() : null;
+
+      tile.placedAt = slotIdx;
+      renderLetterZones();
+
+      // A3: FLIP fly to slot
+      if (srcRect && !PREFERS_REDUCED_MOTION) {
+        const targetEl = document.querySelector(`[data-letter-uid="${uid}"]`);
+        if (targetEl) {
+          const tRect = targetEl.getBoundingClientRect();
+          const dx = srcRect.left - tRect.left;
+          const dy = srcRect.top - tRect.top;
+          targetEl.style.transition = 'none';
+          targetEl.style.transform = `translate(${dx}px,${dy}px) scale(1.15)`;
+          targetEl.style.zIndex = '50';
+          requestAnimationFrame(() => {
+            targetEl.style.transition = 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)';
+            targetEl.style.transform = 'translate(0,0) scale(1)';
+            setTimeout(() => { targetEl.style.transition = ''; targetEl.style.transform = ''; targetEl.style.zIndex = ''; }, 340);
+          });
+        }
+      }
+
+      // Optional letter sound
+      const token = state.sessionToken;
+      dom.letterAudioStatusText.textContent = `Huruf "${tile.letter}" dipasang.`;
+      // (huruf sound opsional — pakai TTS jika ada)
+      if (window.speechSynthesis && !PREFERS_REDUCED_MOTION) {
+        try {
+          const u = new SpeechSynthesisUtterance(tile.letter.toLowerCase());
+          u.lang = 'id-ID'; u.rate = 0.9; u.volume = 0.6;
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(u);
+        } catch(e) {}
+      }
+      if (state.sessionToken !== token) return;
+    }
+
+    function handleRemoveLetter(uid) {
+      if (state.stage !== "letters" || state.isTransitioning || state.letterState.solved) return;
+      const tile = state.letterState.tiles.find(t => t.uid === uid && t.placedAt >= 0);
+      if (!tile) return;
+      const srcEl = document.querySelector(`[data-letter-uid="${uid}"]`);
+      const srcRect = srcEl ? srcEl.getBoundingClientRect() : null;
+      tile.placedAt = -1;
+      renderLetterZones();
+      if (srcRect && !PREFERS_REDUCED_MOTION) {
+        const targetEl = document.querySelector(`[data-letter-uid="${uid}"]`);
+        if (targetEl) {
+          const tRect = targetEl.getBoundingClientRect();
+          const dx = srcRect.left - tRect.left;
+          const dy = srcRect.top - tRect.top;
+          targetEl.style.transition = 'none';
+          targetEl.style.transform = `translate(${dx}px,${dy}px) scale(1.1)`;
+          requestAnimationFrame(() => {
+            targetEl.style.transition = 'transform 280ms cubic-bezier(0.65, 0, 0.35, 1)';
+            targetEl.style.transform = 'translate(0,0) scale(1)';
+            setTimeout(() => { targetEl.style.transition = ''; targetEl.style.transform = ''; }, 300);
+          });
+        }
+      }
+    }
+
+    function handleResetLetters() {
+      if (state.stage !== "letters" || state.isTransitioning || state.letterState.solved) return;
+      state.letterState.tiles.forEach(t => { t.placedAt = -1; });
+      // Reshuffle
+      let shuffled = shuffleArray([...state.letterState.tiles]);
+      let guard = 0;
+      while (shuffled.map(t => t.letter.toLowerCase()).join('') === state.letterState.word && guard < 10) {
+        shuffled = shuffleArray([...shuffled]); guard++;
+      }
+      state.letterState.tiles = shuffled;
+      dom.letterFeedbackBanner.classList.add("hidden");
+      renderLetterZones();
+      // A9: re-deal animation
+      if (!PREFERS_REDUCED_MOTION) {
+        requestAnimationFrame(() => {
+          dom.letterBankZone.querySelectorAll('.letter-bank-tile').forEach((el, i) => {
+            el.style.animation = `letterDealIn 300ms cubic-bezier(0.34,1.56,0.64,1) ${i*40}ms both`;
+          });
+        });
+      }
+    }
+
+    function handleLetterHint() {
+      if (state.stage !== "letters" || state.isTransitioning || state.letterState.solved) return;
+      if (state.letterState.hintsUsed >= 2) {
+        dom.letterFeedbackBanner.className = "w-full rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold border bg-slate-100 border-slate-300 text-slate-700";
+        dom.letterFeedbackBanner.textContent = "Petunjuk sudah habis (maks 2x).";
+        dom.letterFeedbackBanner.classList.remove("hidden");
         return;
       }
-      const config = SCORE_CONFIG[categoryKey];
-      if (!config) return;
+      state.letterState.hintsUsed++;
+      const word = state.letterState.word;
+      const hintIdx = state.letterState.hintsUsed; // 1 or 2
+      dom.letterHintChip.classList.remove("hidden");
+      if (hintIdx === 1) {
+        dom.letterHintChip.textContent = `💡 Kata ini punya ${word.length} huruf.`;
+      } else {
+        dom.letterHintChip.textContent = `💡 Kata ini diawali huruf "${word[0].toUpperCase()}".`;
+        // Auto-place first letter: find a tile with letter === word[0]
+        const firstSlotTile = state.letterState.tiles.find(t => t.placedAt === 0);
+        if (!firstSlotTile) {
+          const target = state.letterState.tiles.find(t => t.placedAt === -1 && t.letter.toLowerCase() === word[0].toLowerCase());
+          if (target) {
+            target.placedAt = 0;
+            renderLetterZones();
+            // A8: sparkle
+            if (!PREFERS_REDUCED_MOTION) {
+              const el = document.querySelector(`[data-letter-uid="${target.uid}"]`);
+              if (el) { el.classList.add('hint-sparkle'); setTimeout(() => el.classList.remove('hint-sparkle'), 800); }
+            }
+          }
+        }
+      }
+    }
 
+    function handleCheckLetters() {
+      if (state.stage !== "letters" || state.isTransitioning) return;
+      const word = state.letterState.word;
+      // Check all filled
+      const allFilled = state.letterState.tiles.every(t => t.placedAt >= 0);
+      if (!allFilled) {
+        dom.letterFeedbackBanner.className = "w-full rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold border bg-amber-50 border-amber-300 text-amber-800";
+        const empty = state.letterState.tiles.filter(t => t.placedAt === -1).length;
+        dom.letterFeedbackBanner.textContent = `Masih ada ${empty} huruf yang belum dipasang.`;
+        dom.letterFeedbackBanner.classList.remove("hidden");
+        return;
+      }
+      // Build arranged string
+      const arranged = [];
+      for (let i = 0; i < state.letterState.slotCount; i++) {
+        const t = state.letterState.tiles.find(x => x.placedAt === i);
+        arranged.push(t ? t.letter.toLowerCase() : '');
+      }
+      const ok = arranged.join('') === word.toLowerCase();
+
+      if (ok) {
+        state.letterState.solved = true;
+        dom.letterFeedbackBanner.className = "w-full rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold border bg-emerald-100 border-emerald-400 text-emerald-900";
+        dom.letterFeedbackBanner.textContent = `Hebat! Kata "${word}" tepat. Silakan guru berikan nilai.`;
+        dom.letterFeedbackBanner.classList.remove("hidden");
+        // A7: wave celebration + confetti
+        const slotTiles = dom.letterSlotRow.querySelectorAll('button');
+        slotTiles.forEach((el, i) => {
+          if (!PREFERS_REDUCED_MOTION) {
+            el.style.background = 'linear-gradient(180deg,#34d399,#10b981)';
+            el.style.animation = `letterWave 400ms cubic-bezier(0.34,1.56,0.64,1) ${i*80}ms`;
+          }
+        });
+        spawnConfetti(dom.letterSlotRow, 14);
+        // Disable interactions
+        dom.btnCheckLetters.disabled = true;
+        dom.btnResetLetters.disabled = true;
+        dom.btnLetterHint.disabled = true;
+        // Enable grading with suggested category
+        setGradingButtonsEnabled(true);
+        const suggested = computeSuggestedGrade();
+        highlightSuggestedGrade(suggested);
+        dom.gradingHint.textContent = `Nilai ${state.currentStudent}: ${SCORE_CONFIG[suggested].label} (disarankan).`;
+        // Optional audio
+        playWordAudioOnly(word);
+      } else {
+        state.letterState.attempts++;
+        dom.letterAttemptBadge.textContent = `Percobaan: ${state.letterState.attempts}`;
+        dom.letterFeedbackBanner.className = "w-full rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold border bg-rose-100 border-rose-300 text-rose-800";
+        dom.letterFeedbackBanner.textContent = "Susunan huruf belum tepat. Coba periksa lagi!";
+        dom.letterFeedbackBanner.classList.remove("hidden");
+        // A6: shake
+        dom.letterSlotRow.classList.remove("shake-gentle");
+        void dom.letterSlotRow.offsetWidth;
+        dom.letterSlotRow.classList.add("shake-gentle");
+      }
+    }
+
+    function computeSuggestedGrade() {
+      const a = state.letterState.attempts;
+      const h = state.letterState.hintsUsed;
+      if (a === 0 && h === 0) return "lancar";
+      if (a <= 2 && h <= 1) return "kurang";
+      return "tidak";
+    }
+
+    function highlightSuggestedGrade(cat) {
+      [dom.btnGradeLancar, dom.btnGradeKurang, dom.btnGradeTidak].forEach(b => b.classList.remove('grade-suggested'));
+      const map = { lancar: dom.btnGradeLancar, kurang: dom.btnGradeKurang, tidak: dom.btnGradeTidak };
+      if (map[cat] && !PREFERS_REDUCED_MOTION) map[cat].classList.add('grade-suggested');
+    }
+
+    async function playWordAudioOnly(word) {
+      if (PREFERS_REDUCED_MOTION) return;
+      const token = state.sessionToken;
+      await playSoundTrackOnce(buildWordTrackUrl(word), token, 600);
+    }
+
+    /* =========================================================
+       PENILAIAN GURU
+       ========================================================= */
+    function handleTeacherGrade(catKey) {
+      if (!["sentence","scramble","letters"].includes(state.stage) || state.isTransitioning) return;
+      const cfg = SCORE_CONFIG[catKey];
+      if (!cfg) return;
       hardStopAllMediaAndTimers();
       state.isTransitioning = true;
       setGradingButtonsEnabled(false);
+      [dom.btnGradeLancar, dom.btnGradeKurang, dom.btnGradeTidak].forEach(b => b.classList.remove('grade-suggested'));
 
-      state.totalClassScore += config.points;
+      state.totalClassScore += cfg.points;
       state.totalSentencesPlayed += 1;
-      state.currentTurnStats.points += config.points;
-      state.currentTurnStats[categoryKey] += 1;
+      state.currentTurnStats.points += cfg.points;
+      state.currentTurnStats[catKey] += 1;
 
       dom.scoreDisplay.textContent = String(state.totalClassScore);
       dom.studentTurnScorePill.textContent = `${state.currentTurnStats.points} poin`;
-      showScoreToast(config.points, categoryKey);
+      showScoreToast(cfg.points, catKey);
+      dom.gradingHint.textContent = `Tercatat: ${cfg.label} (+${cfg.points}) untuk ${state.currentStudent}.`;
 
-      dom.gradingHint.textContent = `Tercatat: ${config.label} (+${config.points} poin) untuk ${state.currentStudent}.`;
+      // Reset letter button state for next item
+      dom.btnCheckLetters.disabled = false;
+      dom.btnResetLetters.disabled = false;
+      dom.btnLetterHint.disabled = false;
 
       const token = state.sessionToken;
       safeTimeout(() => {
         if (state.sessionToken !== token) return;
         state.isTransitioning = false;
-
         if (state.sentenceIndex + 1 < state.turnSentences.length) {
           state.sentenceIndex += 1;
           launchCurrentSentenceInMode();
@@ -1880,261 +1567,164 @@
       hardStopAllMediaAndTimers();
       state.stage = "turn_summary";
       state.completedStudentsCount += 1;
-
       const { lancar, kurang, tidak, points } = state.currentTurnStats;
+      let finalCat = "kurang";
+      if (lancar >= 4 || (lancar > kurang && lancar > tidak)) finalCat = "lancar";
+      else if (tidak >= 4 || (tidak > lancar && tidak > kurang)) finalCat = "tidak";
 
-      let finalCategory = "kurang";
-      if (lancar >= 4 || (lancar > kurang && lancar > tidak)) {
-        finalCategory = "lancar";
-      } else if (tidak >= 4 || (tidak > lancar && tidak > kurang)) {
-        finalCategory = "tidak";
-      } else {
-        finalCategory = "kurang";
-      }
-
-      const studentSummaryRecord = {
-        student: state.currentStudent,
-        points,
-        lancar,
-        kurang,
-        tidak,
-        totalSentences: state.turnSentences.length
-      };
-
-      state.studentCategoryRecords[finalCategory].push(studentSummaryRecord);
+      const record = { student: state.currentStudent, points, lancar, kurang, tidak, totalSentences: state.turnSentences.length };
+      state.studentCategoryRecords[finalCat].push(record);
       renderSidePanels();
 
       hideAllCenterViews();
       dom.studentTurnSummaryView.classList.remove("hidden");
       dom.teacherGradingPanel.classList.add("hidden");
-
-      dom.mainCenterCard.className =
-        "pop-in w-full bg-gradient-to-b from-white to-amber-50/60 rounded-[2rem] shadow-xl border-4 border-amber-300 px-5 py-7 sm:px-8 sm:py-9 min-h-[320px] sm:min-h-[360px] flex flex-col items-center justify-center text-center transition-colors duration-300";
-
+      dom.mainCenterCard.className = "pop-in w-full bg-gradient-to-b from-white to-amber-50/60 rounded-[2rem] shadow-xl border-4 border-amber-300 px-5 py-7 sm:px-8 sm:py-9 min-h-[320px] sm:min-h-[360px] flex flex-col items-center justify-center text-center transition-colors duration-300";
       dom.turnSummaryStudentName.textContent = state.currentStudent;
       dom.turnCountLancar.textContent = String(lancar);
       dom.turnCountKurang.textContent = String(kurang);
       dom.turnCountTidak.textContent = String(tidak);
 
-      if (finalCategory === "lancar") {
-        dom.turnSummaryCategoryBadge.className =
-          "px-4 py-1.5 rounded-2xl bg-emerald-100 text-emerald-800 font-display text-base sm:text-lg font-bold border border-emerald-300";
+      if (finalCat === "lancar") {
+        dom.turnSummaryCategoryBadge.className = "px-4 py-1.5 rounded-2xl bg-emerald-100 text-emerald-800 font-display text-base sm:text-lg font-bold border border-emerald-300";
         dom.turnSummaryCategoryBadge.textContent = `Panel Kiri: Lancar (${points} Poin)`;
-      } else if (finalCategory === "tidak") {
-        dom.turnSummaryCategoryBadge.className =
-          "px-4 py-1.5 rounded-2xl bg-rose-100 text-rose-800 font-display text-base sm:text-lg font-bold border border-rose-300";
+      } else if (finalCat === "tidak") {
+        dom.turnSummaryCategoryBadge.className = "px-4 py-1.5 rounded-2xl bg-rose-100 text-rose-800 font-display text-base sm:text-lg font-bold border border-rose-300";
         dom.turnSummaryCategoryBadge.textContent = `Panel Kanan: Tidak Lancar (${points} Poin)`;
       } else {
-        dom.turnSummaryCategoryBadge.className =
-          "px-4 py-1.5 rounded-2xl bg-amber-100 text-amber-900 font-display text-base sm:text-lg font-bold border border-amber-300";
+        dom.turnSummaryCategoryBadge.className = "px-4 py-1.5 rounded-2xl bg-amber-100 text-amber-900 font-display text-base sm:text-lg font-bold border border-amber-300";
         dom.turnSummaryCategoryBadge.textContent = `Panel Kanan: Kurang Lancar (${points} Poin)`;
       }
 
-      const remainingCount = state.remainingStudentPool.length;
-      if (remainingCount > 0) {
-        dom.turnRemainingStudentsText.textContent = `Sisa siswa yang belum maju: ${remainingCount} siswa.`;
+      const remaining = state.remainingStudentPool.length;
+      if (remaining > 0) {
+        dom.turnRemainingStudentsText.textContent = `Sisa siswa yang belum maju: ${remaining} siswa.`;
         dom.btnNextStudentTurn.textContent = "Acak Siswa Berikutnya";
       } else {
-        dom.turnRemainingStudentsText.textContent =
-          "Semua siswa dalam daftar sudah mendapat giliran 6 kalimat!";
+        dom.turnRemainingStudentsText.textContent = "Semua siswa sudah mendapat giliran!";
         dom.btnNextStudentTurn.textContent = "Acak Putaran Baru";
       }
-
       updateTopProgressUI();
       triggerCenterCardPop();
     }
 
-    /**
-     * =========================================================================
-     * 10. PEMBARUAN UI PANEL KIRI/KANAN, PROGRES, DAN LAYAR AKHIR
-     * =========================================================================
-     */
+    /* =========================================================
+       UI UPDATE — TOP PROGRESS
+       ========================================================= */
     function updateTopProgressUI() {
-      const totalInTurn = state.turnSentences.length || SENTENCES_PER_STUDENT;
-      const currentNum = Math.min(state.sentenceIndex + 1, totalInTurn);
-      const sentenceObj = state.turnSentences[state.sentenceIndex];
+      const total = state.turnSentences.length || SENTENCES_PER_STUDENT;
+      const current = Math.min(state.sentenceIndex + 1, total);
+      const item = state.turnSentences[state.sentenceIndex];
 
-      dom.sentenceCounterText.textContent = `Kalimat ${currentNum} / ${totalInTurn}`;
+      dom.sentenceCounterText.textContent = `Item ${current} / ${total}`;
       dom.modeBadge.textContent =
-        state.gameMode === "scramble" ? "Mode: Menyusun Kalimat" : "Mode: Membaca";
+        state.gameMode === "letters" ? "Mode: Susun Huruf" :
+        state.gameMode === "scramble" ? "Mode: Menyusun Kalimat" :
+        "Mode: Membaca";
+      if (item) dom.topicBadge.textContent = `Topik: ${item.topic}`;
 
-      if (sentenceObj) {
-        dom.topicBadge.textContent = `Topik: ${sentenceObj.topic}`;
-      }
+      let frac = 0.2;
+      if (state.stage === "word") { frac = 0.5; dom.stageLabelText.textContent = "Tahap 1: Dengarkan Kata"; dom.stageLabelText.className = "px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 font-semibold"; }
+      else if (state.stage === "sentence") { frac = 0.9; dom.stageLabelText.textContent = "Tahap 2: Baca Kalimat"; dom.stageLabelText.className = "px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold"; }
+      else if (state.stage === "scramble") { frac = 0.85; dom.stageLabelText.textContent = "Susun Kata"; dom.stageLabelText.className = "px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-800 font-bold"; }
+      else if (state.stage === "letters") { frac = 0.85; dom.stageLabelText.textContent = "Susun Huruf"; dom.stageLabelText.className = "px-2.5 py-0.5 rounded-full bg-fuchsia-100 text-fuchsia-800 font-bold"; }
+      else if (state.stage === "turn_summary") { frac = 1; dom.stageLabelText.textContent = "Giliran Selesai"; dom.stageLabelText.className = "px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold"; }
+      else { dom.stageLabelText.textContent = "Acak Nama Siswa"; dom.stageLabelText.className = "px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold"; }
 
-      let stageFraction = 0.2;
-      if (state.stage === "word") {
-        stageFraction = 0.5;
-        dom.stageLabelText.textContent = "Tahap 1: Dengarkan Kata (1x)";
-        dom.stageLabelText.className = "px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 font-semibold";
-      } else if (state.stage === "sentence") {
-        stageFraction = 0.9;
-        dom.stageLabelText.textContent = "Tahap 2: Baca Kalimat Utuh";
-        dom.stageLabelText.className = "px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold";
-      } else if (state.stage === "scramble") {
-        stageFraction = 0.85;
-        dom.stageLabelText.textContent = "Susun Kata Menjadi Kalimat";
-        dom.stageLabelText.className = "px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-800 font-bold";
-      } else if (state.stage === "turn_summary") {
-        stageFraction = 1;
-        dom.stageLabelText.textContent = "Giliran 6 Kalimat Selesai";
-        dom.stageLabelText.className = "px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold";
-      } else {
-        dom.stageLabelText.textContent = "Acak Nama Siswa";
-        dom.stageLabelText.className = "px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold";
-      }
-
-      const progressRatio =
-        state.stage === "turn_summary"
-          ? 1
-          : (state.sentenceIndex + stageFraction) / totalInTurn;
-      const percent = Math.min(100, Math.round(progressRatio * 100));
-      dom.progressBarFill.style.width = `${percent}%`;
+      const ratio = state.stage === "turn_summary" ? 1 : (state.sentenceIndex + frac) / total;
+      dom.progressBarFill.style.width = `${Math.min(100, Math.round(ratio * 100))}%`;
     }
 
-    function setGradingButtonsEnabled(enabled) {
-      dom.btnGradeLancar.disabled = !enabled;
-      dom.btnGradeKurang.disabled = !enabled;
-      dom.btnGradeTidak.disabled = !enabled;
+    function setGradingButtonsEnabled(on) {
+      dom.btnGradeLancar.disabled = !on;
+      dom.btnGradeKurang.disabled = !on;
+      dom.btnGradeTidak.disabled = !on;
     }
 
-    function showScoreToast(points, categoryKey) {
-      dom.scoreToast.textContent = `+${points} Poin (${SCORE_CONFIG[categoryKey].label})`;
-      dom.scoreToast.className = "hidden";
-      void dom.scoreToast.offsetWidth;
-
-      if (categoryKey === "lancar") {
-        dom.scoreToast.className =
-          "score-toast-anim absolute -bottom-8 right-1 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-bold shadow whitespace-nowrap pointer-events-none";
-      } else if (categoryKey === "kurang") {
-        dom.scoreToast.className =
-          "score-toast-anim absolute -bottom-8 right-1 px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-xs font-bold shadow whitespace-nowrap pointer-events-none";
-      } else {
-        dom.scoreToast.className =
-          "score-toast-anim absolute -bottom-8 right-1 px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-xs font-bold shadow whitespace-nowrap pointer-events-none";
-      }
+    function showScoreToast(points, catKey) {
+      dom.scoreToast.textContent = `+${points} Poin (${SCORE_CONFIG[catKey].label})`;
+      dom.scoreToast.className = "hidden"; void dom.scoreToast.offsetWidth;
+      const bg = catKey === "lancar" ? "bg-emerald-600 text-white"
+              : catKey === "kurang" ? "bg-amber-500 text-slate-950"
+              : "bg-rose-600 text-white";
+      dom.scoreToast.className = `score-toast-anim absolute -bottom-8 right-1 px-2.5 py-0.5 rounded-full ${bg} text-xs font-bold shadow whitespace-nowrap pointer-events-none`;
     }
 
+    /* =========================================================
+       PANEL KIRI / KANAN
+       ========================================================= */
     function renderSidePanels() {
-      const lancarArr = state.studentCategoryRecords.lancar;
-      dom.leftLancarBadge.textContent = `${lancarArr.length} siswa`;
-      if (lancarArr.length === 0) {
-        dom.leftLancarList.innerHTML =
-          '<p class="text-xs text-slate-400 italic text-center py-6">Belum ada siswa di daftar Lancar.</p>';
-      } else {
-        dom.leftLancarList.innerHTML = lancarArr
-          .map(
-            (item) => `
-            <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3 shadow-2xs">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-display text-sm sm:text-base font-bold text-emerald-900">${escapeHtml(
-                  item.student
-                )}</span>
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-white">${item.points} poin</span>
-              </div>
-              <p class="text-[11px] text-emerald-800/85 mt-1">
-                6 Kalimat: ${item.lancar} Lancar, ${item.kurang} Kurang, ${item.tidak} Tidak
-              </p>
-            </div>`
-          )
-          .join("");
-      }
+      const l = state.studentCategoryRecords.lancar;
+      dom.leftLancarBadge.textContent = `${l.length} siswa`;
+      dom.leftLancarList.innerHTML = l.length === 0
+        ? '<p class="text-xs text-slate-400 italic text-center py-6">Belum ada siswa di daftar Lancar.</p>'
+        : l.map(it => `
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3 shadow-2xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-display text-sm sm:text-base font-bold text-emerald-900">${escapeHtml(it.student)}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-white">${it.points} poin</span>
+            </div>
+            <p class="text-[11px] text-emerald-800/85 mt-1">6 Item: ${it.lancar} Lancar, ${it.kurang} Kurang, ${it.tidak} Tidak</p>
+          </div>`).join("");
 
-      const tidakArr = state.studentCategoryRecords.tidak;
-      dom.rightTidakBadge.textContent = `${tidakArr.length} siswa`;
-      if (tidakArr.length === 0) {
-        dom.rightTidakList.innerHTML =
-          '<p class="text-xs text-slate-400 italic text-center py-6">Belum ada siswa di daftar Tidak Lancar.</p>';
-      } else {
-        dom.rightTidakList.innerHTML = tidakArr
-          .map(
-            (item) => `
-            <div class="rounded-2xl bg-rose-50 border border-rose-200 p-3 shadow-2xs">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-display text-sm sm:text-base font-bold text-rose-900">${escapeHtml(
-                  item.student
-                )}</span>
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500 text-white">${item.points} poin</span>
-              </div>
-              <p class="text-[11px] text-rose-800/85 mt-1">
-                6 Kalimat: ${item.lancar} Lancar, ${item.kurang} Kurang, ${item.tidak} Tidak
-              </p>
-            </div>`
-          )
-          .join("");
-      }
+      const t = state.studentCategoryRecords.tidak;
+      dom.rightTidakBadge.textContent = `${t.length} siswa`;
+      dom.rightTidakList.innerHTML = t.length === 0
+        ? '<p class="text-xs text-slate-400 italic text-center py-6">Belum ada siswa di daftar Tidak Lancar.</p>'
+        : t.map(it => `
+          <div class="rounded-2xl bg-rose-50 border border-rose-200 p-3 shadow-2xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-display text-sm sm:text-base font-bold text-rose-900">${escapeHtml(it.student)}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500 text-white">${it.points} poin</span>
+            </div>
+            <p class="text-[11px] text-rose-800/85 mt-1">6 Item: ${it.lancar} Lancar, ${it.kurang} Kurang, ${it.tidak} Tidak</p>
+          </div>`).join("");
 
-      const kurangArr = state.studentCategoryRecords.kurang;
-      dom.rightKurangBadge.textContent = `${kurangArr.length} siswa`;
-      if (kurangArr.length === 0) {
-        dom.rightKurangList.innerHTML =
-          '<p class="text-xs text-slate-400 italic text-center py-3">Belum ada catatan Kurang Lancar.</p>';
-      } else {
-        dom.rightKurangList.innerHTML = kurangArr
-          .map(
-            (item) => `
-            <div class="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="text-xs font-bold text-amber-900 truncate">${escapeHtml(item.student)}</div>
-                <div class="text-[11px] text-amber-800/80 truncate">${item.lancar}L • ${item.kurang}K • ${item.tidak}T</div>
-              </div>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 shrink-0">${item.points} poin</span>
-            </div>`
-          )
-          .join("");
-      }
+      const k = state.studentCategoryRecords.kurang;
+      dom.rightKurangBadge.textContent = `${k.length} siswa`;
+      dom.rightKurangList.innerHTML = k.length === 0
+        ? '<p class="text-xs text-slate-400 italic text-center py-3">Belum ada catatan Kurang Lancar.</p>'
+        : k.map(it => `
+          <div class="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-amber-900 truncate">${escapeHtml(it.student)}</div>
+              <div class="text-[11px] text-amber-800/80 truncate">${it.lancar}L • ${it.kurang}K • ${it.tidak}T</div>
+            </div>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 shrink-0">${it.points} poin</span>
+          </div>`).join("");
     }
 
+    /* =========================================================
+       END SCREEN
+       ========================================================= */
     function showFinalEndScreen() {
       hardStopAllMediaAndTimers();
       state.stage = "finished";
-
       dom.mainGameLayout.classList.add("hidden");
       dom.endScreenSection.classList.remove("hidden");
 
-      const modeText =
-        state.gameMode === "scramble"
-          ? "Mode Menyusun Kalimat Acak (6 kalimat per siswa)"
-          : "Mode Membaca Kalimat (6 kalimat per siswa)";
+      const modeText = state.gameMode === "letters" ? "Mode Susun Huruf (6 kata per siswa)"
+                     : state.gameMode === "scramble" ? "Mode Menyusun Kalimat (6 kalimat per siswa)"
+                     : "Mode Membaca Kalimat (6 kalimat per siswa)";
       dom.finalModeSummaryText.textContent = modeText;
 
-      const maxPossiblePoints = state.totalSentencesPlayed * SCORE_CONFIG.lancar.points;
+      const maxPts = state.totalSentencesPlayed * SCORE_CONFIG.lancar.points;
       dom.finalTotalScore.textContent = String(state.totalClassScore);
-      dom.finalMaxScoreText.textContent = `dari maksimal ${maxPossiblePoints.toLocaleString("id-ID")} poin (${
-        state.totalSentencesPlayed
-      } kalimat dikerjakan)`;
-
+      dom.finalMaxScoreText.textContent = `dari maksimal ${maxPts.toLocaleString("id-ID")} poin (${state.totalSentencesPlayed} item dikerjakan)`;
       dom.finalCountLancar.textContent = String(state.studentCategoryRecords.lancar.length);
       dom.finalCountKurang.textContent = String(state.studentCategoryRecords.kurang.length);
       dom.finalCountTidak.textContent = String(state.studentCategoryRecords.tidak.length);
-
-      dom.finalListLancar.innerHTML = renderFinalCategoryItems(
-        state.studentCategoryRecords.lancar,
-        "Tidak ada siswa pada kategori ini."
-      );
-      dom.finalListKurang.innerHTML = renderFinalCategoryItems(
-        state.studentCategoryRecords.kurang,
-        "Tidak ada siswa pada kategori ini."
-      );
-      dom.finalListTidak.innerHTML = renderFinalCategoryItems(
-        state.studentCategoryRecords.tidak,
-        "Tidak ada siswa pada kategori ini."
-      );
+      dom.finalListLancar.innerHTML = renderFinalItems(state.studentCategoryRecords.lancar);
+      dom.finalListKurang.innerHTML = renderFinalItems(state.studentCategoryRecords.kurang);
+      dom.finalListTidak.innerHTML = renderFinalItems(state.studentCategoryRecords.tidak);
     }
-
-    function renderFinalCategoryItems(items, emptyText) {
-      if (items.length === 0) {
-        return `<p class="text-slate-400 italic py-2">${emptyText}</p>`;
-      }
-      return items
-        .map(
-          (item) => `
-          <div class="bg-white rounded-xl p-2.5 border border-slate-200/80">
-            <div class="font-bold text-slate-800">${escapeHtml(item.student)} <span class="text-[11px] text-sky-700">(${item.points} poin)</span></div>
-            <div class="text-[11px] text-slate-600">6 Kalimat: ${item.lancar} Lancar, ${item.kurang} Kurang, ${item.tidak} Tidak</div>
-          </div>`
-        )
-        .join("");
+    function renderFinalItems(items) {
+      if (items.length === 0) return '<p class="text-slate-400 italic py-2">Tidak ada siswa pada kategori ini.</p>';
+      return items.map(it => `
+        <div class="bg-white rounded-xl p-2.5 border border-slate-200/80">
+          <div class="font-bold text-slate-800">${escapeHtml(it.student)} <span class="text-[11px] text-sky-700">(${it.points} poin)</span></div>
+          <div class="text-[11px] text-slate-600">6 Item: ${it.lancar} Lancar, ${it.kurang} Kurang, ${it.tidak} Tidak</div>
+        </div>`).join("");
     }
 
     function returnToSetupScreen() {
@@ -2147,32 +1737,16 @@
       dom.setupScreen.classList.remove("hidden");
     }
 
-    /**
-     * =========================================================================
-     * 11. PEMASANGAN EVENT LISTENER
-     * =========================================================================
-     */
+    /* =========================================================
+       EVENT LISTENERS
+       ========================================================= */
     dom.studentNamesInput.addEventListener("input", updateStudentPreview);
-
-    dom.btnFillSampleNames.addEventListener("click", () => {
-      dom.studentNamesInput.value = SAMPLE_STUDENTS.join("\n");
-      updateStudentPreview();
-    });
-
-    dom.btnClearNames.addEventListener("click", () => {
-      dom.studentNamesInput.value = "";
-      updateStudentPreview();
-    });
-
+    dom.btnFillSampleNames.addEventListener("click", () => { dom.studentNamesInput.value = SAMPLE_STUDENTS.join("\n"); updateStudentPreview(); });
+    dom.btnClearNames.addEventListener("click", () => { dom.studentNamesInput.value = ""; updateStudentPreview(); });
     dom.btnStartGame.addEventListener("click", startGameFromSetup);
     dom.btnBackToSetup.addEventListener("click", returnToSetupScreen);
 
-    dom.btnStartWordsNow.addEventListener("click", () => {
-      if (state.stage === "shuffle") {
-        launchCurrentSentenceInMode();
-      }
-    });
-
+    dom.btnStartWordsNow.addEventListener("click", () => { if (state.stage === "shuffle") launchCurrentSentenceInMode(); });
     dom.btnReshuffleStudent.addEventListener("click", () => {
       if (state.stage === "shuffle" && state.currentStudent) {
         state.remainingStudentPool.push(state.currentStudent);
@@ -2180,53 +1754,51 @@
         beginShuffleStudentStage();
       }
     });
+    dom.btnReplayWord.addEventListener("click", () => { if (state.stage === "word" && !state.isTransitioning) startWordByWordSequence(state.wordIndex); });
+    dom.btnListenSentenceAgain.addEventListener("click", () => playCurrentItemAudio(dom.sentenceAudioStatusText));
 
-    dom.btnReplayWord.addEventListener("click", () => {
-      if (state.stage === "word" && !state.isTransitioning) {
-        startWordByWordSequence(state.wordIndex);
-      }
-    });
-
-    dom.btnListenSentenceAgain.addEventListener("click", () => {
-      handleManualPlaySentenceAudio(dom.sentenceAudioStatusText);
-    });
-
+    // Scramble
     dom.scrambleBankZone.addEventListener("click", (e) => {
       const btn = e.target.closest('[data-action="pick-tile"]');
-      if (btn) {
-        handlePickScrambleTile(btn.getAttribute("data-uid"));
-      }
+      if (btn) handlePickScrambleTile(btn.getAttribute("data-uid"));
     });
-
     dom.scrambleAnswerZone.addEventListener("click", (e) => {
       const btn = e.target.closest('[data-action="remove-tile"]');
-      if (btn) {
-        handleRemoveScrambleTile(btn.getAttribute("data-uid"));
-      }
+      if (btn) handleRemoveScrambleTile(btn.getAttribute("data-uid"));
     });
-
     dom.btnCheckScramble.addEventListener("click", handleCheckScrambleAnswer);
     dom.btnResetScramble.addEventListener("click", handleResetScramble);
-    dom.btnListenSentenceScramble.addEventListener("click", () => {
-      handleManualPlaySentenceAudio(dom.scrambleAudioStatusText);
-    });
+    dom.btnListenSentenceScramble.addEventListener("click", () => playCurrentItemAudio(dom.scrambleAudioStatusText));
 
-    dom.btnNextStudentTurn.addEventListener("click", () => {
-      beginShuffleStudentStage();
+    // Letters
+    dom.letterBankZone.addEventListener("click", (e) => {
+      const btn = e.target.closest('[data-action="pick-letter"]');
+      if (btn) handlePickLetter(btn.getAttribute("data-letter-uid"));
     });
+    dom.letterSlotRow.addEventListener("click", (e) => {
+      const btn = e.target.closest('[data-action="remove-letter"]');
+      if (btn) handleRemoveLetter(btn.getAttribute("data-letter-uid"));
+    });
+    dom.btnCheckLetters.addEventListener("click", handleCheckLetters);
+    dom.btnResetLetters.addEventListener("click", handleResetLetters);
+    dom.btnLetterHint.addEventListener("click", handleLetterHint);
+    dom.btnListenWord.addEventListener("click", () => playCurrentItemAudio(dom.letterAudioStatusText));
 
+    // Next / finish
+    dom.btnNextStudentTurn.addEventListener("click", beginShuffleStudentStage);
     dom.btnFinishClassNow.addEventListener("click", showFinalEndScreen);
 
+    // Grading
     dom.btnGradeLancar.addEventListener("click", () => handleTeacherGrade("lancar"));
     dom.btnGradeKurang.addEventListener("click", () => handleTeacherGrade("kurang"));
     dom.btnGradeTidak.addEventListener("click", () => handleTeacherGrade("tidak"));
 
+    // Play again
     dom.btnPlayAgainSameStudents.addEventListener("click", startGameFromSetup);
     dom.btnEditStudentsAfterEnd.addEventListener("click", returnToSetupScreen);
 
-    window.addEventListener("DOMContentLoaded", () => {
-      updateStudentPreview();
-    });
+    // Init
+    window.addEventListener("DOMContentLoaded", () => { updateStudentPreview(); });
   </script>
 </body>
 </html>
